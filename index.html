@@ -269,5 +269,9 @@
   </div>
 
   <script type="module" src="src/main.js"></script>
+  <script type="module">
+  import { initBrahmiDecoder } from './src/ui/brahmiDecoder.js';
+  window.addEventListener('DOMContentLoaded', () => initBrahmiDecoder());
+</script>
 </body>
 </html>
