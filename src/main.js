@@ -446,7 +446,12 @@ function animate(now) {
 
   world.update(dt, elapsed);
   npcManager.update(dt, elapsed, questSystem, playerState);
-
+  
+ for (const npc of npcManager.npcs) {
+    if (npc.char && npc.char.root) {
+      npc.char.root.position.y = getPlatformHeight(npc.x, npc.z, 0);
+    }
+  }
   if (playerState.started && !ui.isAnyModalOpen()) {
     // Auto-trigger Dharma Chakra Time Portal when walking into its center
     if (questSystem.chapter === 'maurya' && mauryaWorld.isPortalActive()) {
@@ -491,7 +496,8 @@ function animate(now) {
 if (window.__updateGuptaFX) window.__updateGuptaFX(elapsed);
   
     const floorY = playerState.char.root.position.y + (targetFloorY - playerState.char.root.position.y) * 0.4;
-
+ const targetFloorY = getPlatformHeight(playerState.x, playerState.z, playerState.char.root.position.y);
+    
     playerState.char.root.position.set(playerState.x, floorY, playerState.z);
     playerState.char.animateWalk(playerState.walkPhase, moving);
 
