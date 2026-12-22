@@ -495,8 +495,8 @@ function animate(now) {
 
 if (window.__updateGuptaFX) window.__updateGuptaFX(elapsed);
   
-    const floorY = playerState.char.root.position.y + (targetFloorY - playerState.char.root.position.y) * 0.4;
  const targetFloorY = getPlatformHeight(playerState.x, playerState.z, playerState.char.root.position.y);
+     const floorY = playerState.char.root.position.y + (targetFloorY - playerState.char.root.position.y) * 0.4;
     
     playerState.char.root.position.set(playerState.x, floorY, playerState.z);
     playerState.char.animateWalk(playerState.walkPhase, moving);
