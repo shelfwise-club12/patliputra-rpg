@@ -6,6 +6,7 @@ import { CombatSystem } from './entities/combatSystem.js';
 import { NpcManager } from './entities/npcManager.js';
 import { QuestSystem } from './systems/questSystem.js';
 import { UIManager } from './ui/uiManager.js';
+import { playSlashSound, playRelicChime, playGuptaTempleBell, spawnGuptaParticles } from './systems/fxAudio.js';
 
 const canvas = document.getElementById('game-canvas');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -63,6 +64,7 @@ const questSystem = new QuestSystem(
   },
   () => world.openRoyalCourt(),
   (item) => {
+     playRelicChime(); 
     if (playerState.started) ui.openItemShowcase(item);
   }
 );
@@ -198,6 +200,7 @@ window.addEventListener('mouseup', (e) => {
     return;
   }
   if (isDragging && e.button === 0 && dragMoved < 8) {
+    playSlashSound();
     combatSystem.triggerPlayerAttack(playerState);
   }
   isDragging = false;
@@ -303,6 +306,8 @@ function enterGuptaChapter() {
   hemiLight.intensity = 1.05;
   sunLight.color.setHex(0xfff1c9);
   sunLight.intensity = 1.55;
+   playGuptaTempleBell();
+  window.__updateGuptaFX = spawnGuptaParticles(scene);
 
   playerState.x = 0;
   playerState.z = 28;
@@ -405,6 +410,19 @@ window.__PATALIPUTRA__ = {
 };
 
 // Main Game Loop
+const footRay = new THREE.Raycaster();
+const downVec = new THREE.Vector3(0, -1, 0);
+function getPlatformHeight(x, z, currentY) {
+  footRay.set(new THREE.Vector3(x, currentY + 2.5, z), downVec);
+  const hits = footRay.intersectObjects(scene.children, true);
+  for (const h of hits) {
+    if (h.object.type === 'Mesh' && h.point.y >= -0.05 && h.point.y - currentY <= 1.2) {
+      return h.point.y;
+    }
+  }
+  return 0;
+}
+
 let lastTime = performance.now();
 function animate(now) {
   requestAnimationFrame(animate);
@@ -456,7 +474,10 @@ function animate(now) {
       playerState.walkPhase += dt * 11;
     }
 
-    const floorY = questSystem.chapter === 'maurya' && playerState.z <= -21 && playerState.z >= -47 && Math.abs(playerState.x) <= 14 ? 0.6 : 0;
+if (window.__updateGuptaFX) window.__updateGuptaFX(elapsed);
+    const targetFloorY = getPlatformHeight(playerState.x, playerState.z, playerState.char.root.position.y);
+    const floorY = playerState.char.root.position.y + (targetFloorY - playerState.char.root.position.y) * 0.4;
+
     playerState.char.root.position.set(playerState.x, floorY, playerState.z);
     playerState.char.animateWalk(playerState.walkPhase, moving);
 
