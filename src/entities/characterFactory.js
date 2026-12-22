@@ -85,6 +85,18 @@ export function createCharacterMesh(options = {}) {
   );
   dhoti.position.set(0, 0.74, 0);
   dhoti.castShadow = true;
+   const centerPleat = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.54, 0.08), drapeMat);
+  centerPleat.position.set(0, 0.72, 0.25);
+  root.add(centerPleat);
+
+  if (jewelry) {
+    [leftLeg, rightLeg].forEach((leg) => {
+      const anklet = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.016, 6, 12), goldMat);
+      anklet.rotation.x = Math.PI / 2;
+      anklet.position.set(0, -0.31, 0);
+      leg.add(anklet);
+    });
+  }
   root.add(leftLeg, rightLeg, dhoti);
 
   // Upper Body Torso (sculpted)
@@ -115,10 +127,22 @@ export function createCharacterMesh(options = {}) {
   torsoGroup.add(shoulderFold);
 
   if (jewelry) {
-    const necklace = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.032, 8, 16), goldMat);
-    necklace.rotation.x = Math.PI / 2.3;
-    necklace.position.set(0, 0.27, 0.04);
-    torsoGroup.add(necklace);
+    // Upper Collar Choker (Kantha)
+    const choker = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.024, 8, 16), goldMat);
+    choker.rotation.x = Math.PI / 2.2;
+    choker.position.set(0, 0.31, 0.04);
+    // Long Royal Pearl/Gold Garland (Hara)
+    const hara = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.028, 8, 18), goldMat);
+    hara.rotation.x = Math.PI / 2.6;
+    hara.position.set(0, 0.21, 0.06);
+    torsoGroup.add(choker, hara);
+  }
+  if (hat === 'shikha' || hat === 'laurel') {
+    const threadMat = new THREE.MeshStandardMaterial({ color: 0xfaf6eb, roughness: 0.6 });
+    const sacredThread = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.012, 6, 20), threadMat);
+    sacredThread.rotation.set(0.3, 0.4, 0.65);
+    sacredThread.position.set(0, 0.04, 0.01);
+    torsoGroup.add(sacredThread);
   }
   root.add(torsoGroup);
 
@@ -154,6 +178,18 @@ export function createCharacterMesh(options = {}) {
   nose.rotation.x = Math.PI / 2;
   nose.position.set(0, -0.01, 0.24);
   headGroup.add(nose);
+   [-0.23, 0.23].forEach((earX) => {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 8), skinMat);
+    ear.scale.set(0.55, 1.15, 0.85);
+    ear.position.set(earX, 0, -0.01);
+    headGroup.add(ear);
+    if (jewelry) {
+      const earring = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.01, 6, 12), goldMat);
+      earring.rotation.y = Math.PI / 2;
+      earring.position.set(earX * 1.03, -0.055, -0.01);
+      headGroup.add(earring);
+    }
+  });
 
   // Mouth / Mask / Beard
   if (mask) {
@@ -254,6 +290,18 @@ export function createCharacterMesh(options = {}) {
   rightArm.position.set(0, -0.28, 0);
   rightArm.castShadow = true;
   rightArmPivot.add(rightArm);
+  [leftArmPivot, rightArmPivot].forEach((pivot) => {
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), skinMat);
+    hand.scale.set(0.9, 1.15, 0.85);
+    hand.position.set(0, -0.58, 0.02);
+    pivot.add(hand);
+    if (jewelry) {
+      const bangle = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.014, 6, 12), goldMat);
+      bangle.rotation.x = Math.PI / 2;
+      bangle.position.set(0, -0.49, 0);
+      pivot.add(bangle);
+    }
+  });
   if (jewelry) {
     const armletR = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.018, 6, 12), goldMat);
     armletR.rotation.x = Math.PI / 2;
@@ -308,9 +356,14 @@ export function createCharacterMesh(options = {}) {
         leftArmPivot.rotation.x *= 0.8;
       }
     },
-    animateIdle(elapsed, seed = 0) {
-      torsoGroup.position.y = 1.22 + Math.sin(elapsed * 2.1 + seed) * 0.018;
-      headGroup.rotation.y = Math.sin(elapsed * 0.9 + seed) * 0.14;
+   animateIdle(elapsed, seed = 0) {
+      const breath = Math.sin(elapsed * 2.1 + seed);
+      torsoGroup.position.y = 1.22 + breath * 0.018;
+      torsoGroup.scale.set(1 + breath * 0.018, 1, 1 + breath * 0.018);
+      headGroup.rotation.y = Math.sin(elapsed * 0.9 + seed) * 0.16;
+      headGroup.rotation.x = Math.sin(elapsed * 1.3 + seed) * 0.04;
+      leftArmPivot.rotation.z = -0.06 + Math.sin(elapsed * 1.6 + seed) * 0.03;
+      rightArmPivot.rotation.z = 0.06 - Math.sin(elapsed * 1.6 + seed) * 0.03;
     }
   };
 }
