@@ -413,13 +413,20 @@ window.__PATALIPUTRA__ = {
 const footRay = new THREE.Raycaster();
 const downVec = new THREE.Vector3(0, -1, 0);
 function getPlatformHeight(x, z, currentY) {
-  footRay.set(new THREE.Vector3(x, currentY + 2.5, z), downVec);
-  const hits = footRay.intersectObjects(scene.children, true);
-  for (const h of hits) {
-    if (h.object.type === 'Mesh' && h.point.y >= -0.05 && h.point.y - currentY <= 1.2) {
-      return h.point.y;
+  try {
+    footRay.camera = camera;
+    footRay.set(new THREE.Vector3(x, currentY + 2.5, z), downVec);
+    const meshes = [];
+    scene.traverse((obj) => {
+      if (obj.isMesh && obj.visible) meshes.push(obj);
+    });
+    const hits = footRay.intersectObjects(meshes, false);
+    for (const h of hits) {
+      if (h.point.y >= -0.05 && h.point.y - currentY <= 1.2) {
+        return h.point.y;
+      }
     }
-  }
+  } catch (e) {}
   return 0;
 }
 
