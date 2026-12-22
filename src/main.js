@@ -413,30 +413,30 @@ window.__PATALIPUTRA__ = {
 const footRay = new THREE.Raycaster();
 const downVec = new THREE.Vector3(0, -1, 0);
 function getPlatformHeight(x, z, currentY) {
-  try {
-    footRay.camera = camera;
-    footRay.set(new THREE.Vector3(x, currentY + 2.5, z), downVec);
-    const meshes = [];
-    scene.traverse((obj) => {
-      if (!obj.visible) return;
-      if (obj.isMesh) {
-        let isPlayerPart = false;
-        obj.traverseAncestors((a) => {
-          if (playerState.char && a === playerState.char.root) isPlayerPart = true;
-        });
-        if (!isPlayerPart) meshes.push(obj);
-      }
-    });
-    const hits = footRay.intersectObjects(meshes, false);
-    for (const h of hits) {
-      if (h.point.y >= -0.05 && h.point.y <= 3.5 && h.point.y - currentY <= 1.1) {
-        return h.point.y;
-      }
-    }
-  } catch (e) {}
+  // 1. Mauryan Chapter Raised Platforms
+  if (questSystem.chapter === 'maurya') {
+    // Kumrahar Royal Court Hall & Entry Stairs
+    if (Math.abs(x) <= 15 && z <= -20 && z >= -48) return 0.6;
+    if (Math.abs(x) <= 5 && z <= -18 && z > -20) return 0.3;
+    // Great Brick Stupa Plinth
+    if (Math.hypot(x - 28, z + 6) <= 11.5) return 0.55;
+    // Ashoka Lion Pillar Base
+    if (Math.hypot(x, z + 2) <= 4.2) return 0.45;
+    // Ganga Stone Ghats & Wooden Piers
+    if (z <= -52 && z >= -68 && Math.abs(x) <= 38) return 0.25;
+  }
+
+  // 2. Gupta Chapter Raised Platforms
+  if (questSystem.chapter === 'gupta') {
+    // Shikhara Temple & Royal Pavilion Plinths
+    if (Math.abs(x) <= 14 && z <= -18 && z >= -44) return 0.6;
+    if (Math.hypot(x - 24, z + 10) <= 9) return 0.45;
+    if (Math.hypot(x + 24, z + 10) <= 9) return 0.45;
+  }
+
+  // Default Ground Level (Never floats!)
   return 0;
 }
-
 let lastTime = performance.now();
 function animate(now) {
   requestAnimationFrame(animate);
