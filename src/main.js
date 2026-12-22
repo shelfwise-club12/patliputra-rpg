@@ -431,17 +431,7 @@ function getPlatformHeight(x, z, currentY) {
   }
   return 0;
 }
-  // 2. Gupta Chapter Raised Platforms
-  if (questSystem.chapter === 'gupta') {
-    // Shikhara Temple & Royal Pavilion Plinths
-    if (Math.abs(x) <= 14 && z <= -18 && z >= -44) return 0.6;
-    if (Math.hypot(x - 24, z + 10) <= 9) return 0.45;
-    if (Math.hypot(x + 24, z + 10) <= 9) return 0.45;
-  }
 
-  // Default Ground Level (Never floats!)
-  return 0;
-}
 let lastTime = performance.now();
 function animate(now) {
   requestAnimationFrame(animate);
