@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pataliputra: Chronicles of the Maurya Empire</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Top Compass & Zone Bar -->
+    <div id="hud-top" class="hidden">
+      <div class="player-badge">
+        <div class="player-name-row">
+          <span id="hud-player-name">Envoy</span>
+          <span id="hud-player-title" class="badge-tag">Mauryan Warrior</span>
+        </div>
+        <div class="hp-bar-wrap">
+          <div id="hud-hp-fill" class="hp-bar-fill" style="width: 100%"></div>
+          <span id="hud-hp-text" class="hp-text">100 / 100 HP</span>
+        </div>
+      </div>
+
+      <div class="compass-panel">
+        <div id="hud-zone-name" class="zone-title">Dusty Border Road</div>
+        <div class="compass-track" id="compass-track">
+          <canvas id="compass-canvas" width="320" height="32"></canvas>
+        </div>
+        <div id="hud-active-objective" class="active-objective">Defeat the 3 border bandits to open Pataliputra's gate</div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-quest-log" class="hud-btn" title="Quest Log (J)">[J] Quests <span id="quest-count-badge" class="pill-count">1</span></button>
+        <button id="btn-inventory" class="hud-btn" title="Inventory (I)">[I] Inventory <span id="inv-count-badge" class="pill-count">1</span></button>
+        <button id="btn-codex" class="hud-btn" title="Era Codex (C)">[C] Codex</button>
+        <button id="btn-controls-help" class="hud-btn" title="Controls">?</button>
+      </div>
+    </div>
+
+    <!-- Bottom-Right Minimap -->
+    <div id="minimap-panel" class="hidden">
+      <div class="minimap-header">Pataliputra Map</div>
+      <canvas id="minimap-canvas" width="168" height="168"></canvas>
+      <div class="minimap-legend">
+        <span><i class="dot dot-player"></i>You</span>
+        <span><i class="dot dot-quest"></i>Quest</span>
+        <span><i class="dot dot-enemy"></i>Foe</span>
+      </div>
+    </div>
+
+    <!-- Center Crosshair & Interact Prompt -->
+    <div id="crosshair" class="hidden"></div>
+    <div id="interact-prompt" class="hidden">
+      <span class="keycap">E</span>
+      <span id="interact-label">Interact</span>
+    </div>
+
+    <!-- Floating Toast Notifications -->
+    <div id="toast-container"></div>
+
+    <!-- Bottom Controls Hint -->
+    <div id="controls-bar" class="hidden">
+      <span><b>WASD</b> Move</span>
+      <span><b>Mouse / Drag / Arrows</b> Orbit</span>
+      <span><b>Left-Click</b> Attack</span>
+      <span><b>E</b> Interact</span>
+      <span><b>J</b> Quests</span>
+      <span><b>I</b> Inventory</span>
+    </div>
+
+    <!-- Character Selection Screen -->
+    <div id="character-select-modal" class="modal-backdrop">
+      <div class="modal-card char-select-card">
+        <div class="emblem-header">☸ MAURYA EMPIRE • 300 BCE ☸</div>
+        <h1>Pataliputra: Envoy of the Lion Throne</h1>
+        <p class="subtitle">
+          Arrive along the dusty southern border road of ancient Pataliputra. Prove your mettle against border raiders, explore the Ganga docks and bustling bazaars, and earn an audience at the Royal Court.
+        </p>
+
+        <div class="form-group">
+          <label for="player-name-input">Envoy Name</label>
+          <input id="player-name-input" type="text" maxlength="22" value="Aryaman" placeholder="Enter your name..." />
+        </div>
+
+        <div class="gender-grid">
+          <button type="button" class="gender-card selected" data-gender="male" id="select-male">
+            <div class="gender-icon">⚔️</div>
+            <div class="gender-title">Male Mauryan Envoy</div>
+            <div class="gender-desc">Equipped with Mauryan Iron Broadsword &amp; Saffron Angavastram</div>
+          </button>
+          <button type="button" class="gender-card" data-gender="female" id="select-female">
+            <div class="gender-icon">🔱</div>
+            <div class="gender-title">Female Mauryan Warrior</div>
+            <div class="gender-desc">Equipped with Ashokan Bronze-Tipped Spear &amp; Crimson Drape</div>
+          </button>
+        </div>
+
+        <button id="start-game-btn" class="primary-btn">Begin Journey Outside the Walls</button>
+      </div>
+    </div>
+
+    <!-- Dialogue Modal -->
+    <div id="dialogue-modal" class="modal-backdrop hidden">
+      <div class="modal-card dialogue-card">
+        <div class="dialogue-header">
+          <div>
+            <div id="dialogue-speaker" class="speaker-name">Speaker</div>
+            <div id="dialogue-role" class="speaker-role">Role</div>
+          </div>
+          <button id="dialogue-close-btn" class="close-btn" aria-label="Close Dialogue">✕</button>
+        </div>
+        <div id="dialogue-body" class="dialogue-body"></div>
+        <div id="dialogue-choices" class="dialogue-choices"></div>
+      </div>
+    </div>
+
+    <!-- Quest Log Modal (J) -->
+    <div id="quest-modal" class="modal-backdrop hidden">
+      <div class="modal-card panel-card">
+        <div class="panel-header">
+          <h2>📜 Imperial Quest Log (J)</h2>
+          <button id="quest-close-btn" class="close-btn" aria-label="Close Quests">✕</button>
+        </div>
+        <div id="quest-list" class="panel-scroll"></div>
+      </div>
+    </div>
+
+    <!-- Inventory Modal (I) -->
+    <div id="inventory-modal" class="modal-backdrop hidden">
+      <div class="modal-card panel-card inventory-panel-card">
+        <div class="panel-header">
+          <h2>🎒 Envoy Satchel &amp; Relics (I)</h2>
+          <button id="inventory-close-btn" class="close-btn" aria-label="Close Inventory">✕</button>
+        </div>
+        <div class="inventory-layout">
+          <div id="inventory-grid" class="inventory-grid panel-scroll"></div>
+          <div id="inventory-detail" class="inventory-detail-pane"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Collected Item Picture Showcase Modal -->
+    <div id="item-showcase-modal" class="modal-backdrop hidden">
+      <div class="modal-card showcase-card">
+        <div class="panel-header">
+          <div>
+            <div class="emblem-header">✨ RELIC COLLECTED ✨</div>
+            <h2 id="showcase-title">Artifact Name</h2>
+          </div>
+          <button id="showcase-close-btn" class="close-btn" aria-label="Close Relic Showcase">✕</button>
+        </div>
+        <div id="showcase-artwork" class="showcase-artwork"></div>
+        <div id="showcase-meta" class="showcase-meta"></div>
+        <p id="showcase-desc" class="showcase-desc"></p>
+        <p id="showcase-lore" class="showcase-lore"></p>
+        <div class="minigame-footer">
+          <button id="showcase-open-inv-btn" class="secondary-btn">Open Satchel (I)</button>
+          <button id="showcase-continue-btn" class="primary-btn">Continue Journey</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Royal Chef Sorting Mini-Game Modal -->
+    <div id="chef-modal" class="modal-backdrop hidden">
+      <div class="modal-card minigame-card">
+        <div class="panel-header">
+          <div>
+            <h2>🍲 Royal Kitchen: The Emperor's Banquet</h2>
+            <p class="mini-sub">Drag &amp; drop (or click an ingredient, then choose a basket) to sort Regional Native Indian ingredients vs. International Imported goods.</p>
+          </div>
+          <button id="chef-close-btn" class="close-btn" aria-label="Close Kitchen Game">✕</button>
+        </div>
+
+        <div class="chef-status-row">
+          <span id="chef-progress">Sorted: 0 / 10</span>
+          <span id="chef-feedback" class="feedback-text">Select or drag an ingredient below.</span>
+        </div>
+
+        <div class="chef-bins">
+          <div class="sort-bin" id="bin-regional" data-category="regional">
+            <h3>🌿 Regional (Native Indian)</h3>
+            <p class="bin-hint">Grown across Bharatavarsha &amp; the Gangetic plains</p>
+            <div class="bin-items" id="bin-regional-items"></div>
+          </div>
+          <div class="sort-bin" id="bin-imported" data-category="imported">
+            <h3>⛵ International / Imported</h3>
+            <p class="bin-hint">Arriving via Hellenistic, Persian &amp; Central Asian trade</p>
+            <div class="bin-items" id="bin-imported-items"></div>
+          </div>
+        </div>
+
+        <div class="chef-tray-wrap">
+          <div class="tray-label">Pantry Ingredients (Drag or Click to Select):</div>
+          <div id="chef-tray" class="chef-tray"></div>
+        </div>
+
+        <div class="minigame-footer">
+          <button id="chef-reset-btn" class="secondary-btn">Reset Baskets</button>
+          <button id="chef-submit-btn" class="primary-btn">Serve Banquet to Royal Chef</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Royal Scholar Quiz Mini-Game Modal -->
+    <div id="scholar-modal" class="modal-backdrop hidden">
+      <div class="modal-card minigame-card">
+        <div class="panel-header">
+          <div>
+            <h2>🏛️ Royal Scholar: Trial of Mauryan Wisdom</h2>
+            <p class="mini-sub">Answer questions on Mauryan history, Ashoka's edicts, and clues gathered from Pataliputra's locals.</p>
+          </div>
+          <button id="scholar-close-btn" class="close-btn" aria-label="Close Scholar Quiz">✕</button>
+        </div>
+        <div class="quiz-progress-row">
+          <span id="quiz-progress">Question 1 / 5</span>
+          <span id="quiz-score">Score: 0</span>
+        </div>
+        <div id="quiz-question-box" class="quiz-question"></div>
+        <div id="quiz-options" class="quiz-options"></div>
+        <div id="quiz-feedback" class="quiz-feedback hidden"></div>
+        <div class="minigame-footer">
+          <button id="quiz-next-btn" class="primary-btn hidden">Next Question</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Era Codex Modal (C) -->
+    <div id="codex-modal" class="modal-backdrop hidden">
+      <div class="modal-card panel-card">
+        <div class="panel-header">
+          <div>
+            <div class="emblem-header">☸ ARCHIVE OF AGES ☸</div>
+            <h2>Imperial Era Codex (C)</h2>
+          </div>
+          <button id="codex-close-btn" class="close-btn" aria-label="Close Era Codex">✕</button>
+        </div>
+        <div id="codex-body" class="panel-scroll"></div>
+      </div>
+    </div>
+
+    <!-- Chapter 2 Transition Modal -->
+    <div id="chapter-transition-modal" class="modal-backdrop hidden">
+      <div class="modal-card finale-card">
+        <div class="emblem-header">☸ DHARMA CHAKRA TIME PORTAL • ERA CODEX SAVED ☸</div>
+        <h2>Chapter 2: The Gupta Empire (Golden Age)</h2>
+        <p id="chapter-transition-text" class="finale-summary"></p>
+        <div class="minigame-footer" style="justify-content: center;">
+          <button id="transition-codex-btn" class="secondary-btn">Inspect Saved Era Codex</button>
+          <button id="transition-enter-btn" class="primary-btn">Explore Sunlit Gupta Kusumapura</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Finale Royal Court Modal -->
+    <div id="finale-modal" class="modal-backdrop hidden">
+      <div class="modal-card finale-card">
+        <div class="emblem-header">👑 IMPERIAL AUDIENCE • KUMRAHAR HALL 👑</div>
+        <h2 id="finale-title">Hail, Envoy of Pataliputra!</h2>
+        <p id="finale-summary" class="finale-summary"></p>
+        <div id="finale-stats" class="finale-stats"></div>
+        <div class="minigame-footer">
+          <button id="finale-continue-btn" class="secondary-btn">Continue Exploring Pataliputra</button>
+          <button id="finale-restart-btn" class="primary-btn">Start New Journey</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
