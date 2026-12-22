@@ -422,13 +422,19 @@ function getPlatformHeight(x, z, currentY) {
   // Check all meshes in the active world (Pataliputra or Gupta)
   const worldMeshes = world.group ? world.group.children : scene.children;
   const hits = footRay.intersectObjects(worldMeshes, true);
+for (const hit of hits) {
+    // Skip the player's own character mesh so the ray only hits floors/platforms!
+    let isPlayer = false;
+    hit.object.traverseAncestors((a) => {
+      if (a === playerState.char?.root) isPlayer = true;
+    });
+    if (isPlayer) continue;
 
-  for (const hit of hits) {
-    // Ignore characters, particles, or tall roofs/ceilings above the player's head
     if (hit.point.y <= Math.max(currentY + 1.1, 2.2) && hit.point.y >= 0) {
       return hit.point.y;
     }
   }
+ 
   return 0;
 }
 
