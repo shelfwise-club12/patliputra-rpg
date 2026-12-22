@@ -518,7 +518,7 @@ if (window.__updateGuptaFX) window.__updateGuptaFX(elapsed);
   camera.position.set(
     playerState.x + Math.sin(camYaw) * horizDist,
     targetY + vertDist,
-    playerState.z + Math.cos(camYaw) * horizDist
+    playerState.z + Math.cRos(camYaw) * horizDist
   );
   camera.lookAt(playerState.x, targetY, playerState.z);
 
