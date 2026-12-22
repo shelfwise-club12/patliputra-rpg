@@ -412,20 +412,25 @@ window.__PATALIPUTRA__ = {
 // Main Game Loop
 const footRay = new THREE.Raycaster();
 const downVec = new THREE.Vector3(0, -1, 0);
-function getPlatformHeight(x, z, currentY) {
-  // 1. Mauryan Chapter Raised Platforms
-  if (questSystem.chapter === 'maurya') {
-    // Kumrahar Royal Court Hall & Entry Stairs
-    if (Math.abs(x) <= 15 && z <= -20 && z >= -48) return 0.6;
-    if (Math.abs(x) <= 5 && z <= -18 && z > -20) return 0.3;
-    // Great Brick Stupa Plinth
-    if (Math.hypot(x - 28, z + 6) <= 11.5) return 0.55;
-    // Ashoka Lion Pillar Base
-    if (Math.hypot(x, z + 2) <= 4.2) return 0.45;
-    // Ganga Stone Ghats & Wooden Piers
-    if (z <= -52 && z >= -68 && Math.abs(x) <= 38) return 0.25;
-  }
+const rayOrigin = new THREE.Vector3();
 
+function getPlatformHeight(x, z, currentY) {
+  // Cast a ray straight down from waist/chest height (1.6 units above ground)
+  rayOrigin.set(x, Math.max(currentY + 1.2, 2.5), z);
+  footRay.set(rayOrigin, downVec);
+
+  // Check all meshes in the active world (Pataliputra or Gupta)
+  const worldMeshes = world.group ? world.group.children : scene.children;
+  const hits = footRay.intersectObjects(worldMeshes, true);
+
+  for (const hit of hits) {
+    // Ignore characters, particles, or tall roofs/ceilings above the player's head
+    if (hit.point.y <= Math.max(currentY + 1.1, 2.2) && hit.point.y >= 0) {
+      return hit.point.y;
+    }
+  }
+  return 0;
+}
   // 2. Gupta Chapter Raised Platforms
   if (questSystem.chapter === 'gupta') {
     // Shikhara Temple & Royal Pavilion Plinths
