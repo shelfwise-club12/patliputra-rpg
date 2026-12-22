@@ -489,7 +489,7 @@ function animate(now) {
     }
 
 if (window.__updateGuptaFX) window.__updateGuptaFX(elapsed);
-    const targetFloorY = getPlatformHeight(playerState.x, playerState.z, playerState.char.root.position.y);
+   const targetFloorY = (questSystem.chapter === 'maurya' && playerState.z <= -21 && playerState.z >= -47 && Math.abs(playerState.x) <= 14) ? 0.6 : 0;
     const floorY = playerState.char.root.position.y + (targetFloorY - playerState.char.root.position.y) * 0.4;
 
     playerState.char.root.position.set(playerState.x, floorY, playerState.z);
