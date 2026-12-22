@@ -418,11 +418,18 @@ function getPlatformHeight(x, z, currentY) {
     footRay.set(new THREE.Vector3(x, currentY + 2.5, z), downVec);
     const meshes = [];
     scene.traverse((obj) => {
-      if (obj.isMesh && obj.visible) meshes.push(obj);
+      if (!obj.visible) return;
+      if (obj.isMesh) {
+        let isPlayerPart = false;
+        obj.traverseAncestors((a) => {
+          if (playerState.char && a === playerState.char.root) isPlayerPart = true;
+        });
+        if (!isPlayerPart) meshes.push(obj);
+      }
     });
     const hits = footRay.intersectObjects(meshes, false);
     for (const h of hits) {
-      if (h.point.y >= -0.05 && h.point.y - currentY <= 1.2) {
+      if (h.point.y >= -0.05 && h.point.y <= 3.5 && h.point.y - currentY <= 1.1) {
         return h.point.y;
       }
     }
