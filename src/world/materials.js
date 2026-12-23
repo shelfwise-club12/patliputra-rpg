@@ -10,6 +10,7 @@ function makeCanvasTexture(width, height, drawFn, repeatX = 1, repeatY = 1) {
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(repeatX, repeatY);
+  tex.anisotropy = 8;
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
@@ -233,52 +234,55 @@ export function createWorldMaterials() {
       }
     }
   }, 3, 2);
-
-  return {
-    groundDust: new THREE.MeshStandardMaterial({ map: dustGroundTex, roughness: 0.95 }),
-    cityPaving: new THREE.MeshStandardMaterial({ map: stonePavingTex, roughness: 0.86 }),
-    avenueStone: new THREE.MeshStandardMaterial({ color: 0xcbb28b, roughness: 0.72 }),
-    timber: new THREE.MeshStandardMaterial({ map: timberTex, roughness: 0.85 }),
-    darkTimber: new THREE.MeshStandardMaterial({ color: 0x452814, roughness: 0.85 }),
-    brickPlaster: new THREE.MeshStandardMaterial({ map: brickPlasterTex, roughness: 0.8 }),
-    terracotta: new THREE.MeshStandardMaterial({ map: terracottaTex, roughness: 0.75 }),
-    sandstone: new THREE.MeshStandardMaterial({ map: sandstoneTex, roughness: 0.48 }),
-    carvedSandstone: new THREE.MeshStandardMaterial({ map: carvedSandstoneTex, roughness: 0.44 }),
-    polishedSandstone: new THREE.MeshStandardMaterial({ map: sandstoneTex, roughness: 0.24, metalness: 0.1 }),
-    palaceMosaic: new THREE.MeshStandardMaterial({ map: palaceMosaicTex, roughness: 0.35, metalness: 0.06 }),
-    gold: new THREE.MeshStandardMaterial({ color: 0xe4b64c, roughness: 0.26, metalness: 0.76 }),
+ return {
+    groundDust: new THREE.MeshStandardMaterial({ map: dustGroundTex, bumpMap: dustGroundTex, bumpScale: 0.04, roughness: 0.95 }),
+    cityPaving: new THREE.MeshStandardMaterial({ map: stonePavingTex, bumpMap: stonePavingTex, bumpScale: 0.05, roughness: 0.85 }),
+    avenueStone: new THREE.MeshStandardMaterial({ map: sandstoneTex, bumpMap: sandstoneTex, bumpScale: 0.03, color: 0xcbb28b, roughness: 0.72 }),
+    timber: new THREE.MeshStandardMaterial({ map: timberTex, bumpMap: timberTex, bumpScale: 0.06, roughness: 0.85 }),
+    darkTimber: new THREE.MeshStandardMaterial({ map: timberTex, bumpMap: timberTex, bumpScale: 0.05, color: 0x6b4226, roughness: 0.85 }),
+    brickPlaster: new THREE.MeshStandardMaterial({ map: brickPlasterTex, bumpMap: brickPlasterTex, bumpScale: 0.07, roughness: 0.78 }),
+    terracotta: new THREE.MeshStandardMaterial({ map: terracottaTex, bumpMap: terracottaTex, bumpScale: 0.08, roughness: 0.72 }),
+    sandstone: new THREE.MeshStandardMaterial({ map: sandstoneTex, bumpMap: sandstoneTex, bumpScale: 0.03, roughness: 0.48 }),
+    carvedSandstone: new THREE.MeshStandardMaterial({ map: carvedSandstoneTex, bumpMap: carvedSandstoneTex, bumpScale: 0.07, roughness: 0.44 }),
+    polishedSandstone: new THREE.MeshStandardMaterial({ map: sandstoneTex, bumpMap: sandstoneTex, bumpScale: 0.015, roughness: 0.22, metalness: 0.12 }),
+    palaceMosaic: new THREE.MeshStandardMaterial({ map: palaceMosaicTex, bumpMap: palaceMosaicTex, bumpScale: 0.03, roughness: 0.32, metalness: 0.08 }),
+    gold: new THREE.MeshStandardMaterial({ color: 0xe8ba4e, roughness: 0.24, metalness: 0.82 }),
     waterTex,
     water: new THREE.MeshStandardMaterial({
       map: waterTex,
-      color: 0x3ba3c7,
-      roughness: 0.18,
-      metalness: 0.18,
+      bumpMap: waterTex,
+      bumpScale: 0.06,
+      color: 0x3ea8cc,
+      roughness: 0.14,
+      metalness: 0.25,
       transparent: true,
-      opacity: 0.9
+      opacity: 0.92
     }),
     pondWater: new THREE.MeshStandardMaterial({
+      map: waterTex,
+      bumpMap: waterTex,
+      bumpScale: 0.03,
       color: 0x2d879e,
-      roughness: 0.15,
-      metalness: 0.2,
+      roughness: 0.14,
+      metalness: 0.22,
       transparent: true,
-      opacity: 0.86
+      opacity: 0.88
     }),
-    ghatStone: new THREE.MeshStandardMaterial({ color: 0xa49279, roughness: 0.82 }),
-    stupaWhite: new THREE.MeshStandardMaterial({ map: stupaMasonryTex, roughness: 0.72 }),
+    ghatStone: new THREE.MeshStandardMaterial({ map: stonePavingTex, bumpMap: stonePavingTex, bumpScale: 0.05, color: 0xb3a086, roughness: 0.8 }),
+    stupaWhite: new THREE.MeshStandardMaterial({ map: stupaMasonryTex, bumpMap: stupaMasonryTex, bumpScale: 0.04, roughness: 0.7 }),
     crimsonCloth: new THREE.MeshStandardMaterial({ color: 0xa83329, roughness: 0.88, side: THREE.DoubleSide }),
     saffronCloth: new THREE.MeshStandardMaterial({ color: 0xdc8429, roughness: 0.88, side: THREE.DoubleSide }),
     indigoCloth: new THREE.MeshStandardMaterial({ color: 0x2c4b7d, roughness: 0.88, side: THREE.DoubleSide }),
     stripedSail: new THREE.MeshStandardMaterial({ map: stripedSailTex, roughness: 0.85, side: THREE.DoubleSide }),
-    marigold: new THREE.MeshStandardMaterial({ color: 0xffa61a, emissive: 0x6b3200, emissiveIntensity: 0.25, roughness: 0.7 }),
-    flame: new THREE.MeshBasicMaterial({ color: 0xffc74a }),
-    lotusPink: new THREE.MeshStandardMaterial({ color: 0xf48fb1, emissive: 0x451226, emissiveIntensity: 0.25, roughness: 0.5 }),
-    lotusLeaf: new THREE.MeshStandardMaterial({ color: 0x3b7a42, roughness: 0.8 }),
+    marigold: new THREE.MeshStandardMaterial({ color: 0xffa61a, emissive: 0x6b3200, emissiveIntensity: 0.28, roughness: 0.65 }),
+    flame: new THREE.MeshBasicMaterial({ color: 0xffcf56 }),
+    lotusPink: new THREE.MeshStandardMaterial({ color: 0xf48fb1, emissive: 0x451226, emissiveIntensity: 0.25, roughness: 0.45 }),
+    lotusLeaf: new THREE.MeshStandardMaterial({ color: 0x3b7a42, roughness: 0.78 }),
     rope: new THREE.MeshStandardMaterial({ color: 0x9b7a4c, roughness: 0.95 }),
     spiceGold: new THREE.MeshStandardMaterial({ color: 0xe6a119, roughness: 0.95 }),
     spiceRed: new THREE.MeshStandardMaterial({ color: 0xb8291e, roughness: 0.95 }),
     spiceDark: new THREE.MeshStandardMaterial({ color: 0x2c2420, roughness: 0.95 }),
-    emeraldLawn: new THREE.MeshStandardMaterial({ map: guptaLawnTex, roughness: 0.92 }),
-    nalandaBrick: new THREE.MeshStandardMaterial({ map: nalandaBrickTex, roughness: 0.8 }),
-    marbleCream: new THREE.MeshStandardMaterial({ color: 0xf5ebd7, roughness: 0.32, metalness: 0.05 })
+    emeraldLawn: new THREE.MeshStandardMaterial({ map: guptaLawnTex, bumpMap: guptaLawnTex, bumpScale: 0.03, roughness: 0.92 }),
+    nalandaBrick: new THREE.MeshStandardMaterial({ map: nalandaBrickTex, bumpMap: nalandaBrickTex, bumpScale: 0.06, roughness: 0.78 }),
+    marbleCream: new THREE.MeshStandardMaterial({ color: 0xf5ebd7, roughness: 0.3, metalness: 0.06 })
   };
-}
