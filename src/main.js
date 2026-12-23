@@ -413,55 +413,66 @@ window.__PATALIPUTRA__ = {
 const footRay = new THREE.Raycaster();
 const downVec = new THREE.Vector3(0, -1, 0);
 const rayOrigin = new THREE.Vector3();
-
 function getPlatformHeight(x, z, currentY) {
-  rayOrigin.set(x, 2.2, z);
-  footRay.camera = camera;
-  footRay.set(rayOrigin, downVec);
-
-  const ignoredRoots = new Set();
-  if (playerState.char?.root) ignoredRoots.add(playerState.char.root);
-  for (const npc of npcManager.npcs) {
-    if (npc.char?.root) ignoredRoots.add(npc.char.root);
-  }
-  for (const enemy of combatSystem.enemies) {
-    if (enemy.char?.root) ignoredRoots.add(enemy.char.root);
-  }
-
-  const floorMeshes = [];
-  const rootList = world.group ? world.group.children : scene.children;
-  for (const child of rootList) {
-    if (ignoredRoots.has(child)) continue;
-    child.traverse((obj) => {
-      if (!obj.isMesh || !obj.visible) return;
-      if (!obj.geometry.boundingBox) obj.geometry.computeBoundingBox();
-      const bb = obj.geometry.boundingBox;
-      const sizeX = (bb.max.x - bb.min.x) * obj.scale.x;
-      const sizeZ = (bb.max.z - bb.min.z) * obj.scale.z;
-      // Only treat wide floors/platforms (>= 3.0 units wide & deep) as walkable ground
-      if (sizeX >= 3.0 && sizeZ >= 3.0) {
-        floorMeshes.push(obj);
-      }
-    });
-  }
-
-  const hits = footRay.intersectObjects(floorMeshes, false);
-
-  // Docks/Ghats (z <= -50) allow up to 1.5 height; city platforms/Royal Court allow up to 0.85
-  const maxAllowedHeight = z <= -50 ? 1.5 : 0.85;
-
-  let highestFloor = 0;
-  for (const hit of hits) {
-    const isFlatTop = !hit.face || hit.face.normal.y > 0.85;
-    if (isFlatTop && hit.point.y <= maxAllowedHeight && hit.point.y > highestFloor) {
-      highestFloor = hit.point.y;
+  if (questSystem.chapter === 'maurya') {
+    // 1. Kumrahar Royal Court Hall (x: -14..14, z: -21..-47)
+    if (Math.abs(x) <= 14 && z <= -20.8 && z >= -47) {
+      // Throne dais (x: -1.8..1.8, z: -42.2..-44.8)
+      if (Math.abs(x) <= 1.9 && z <= -42.1 && z >= -44.9) return 1.3;
+      // Crimson royal carpet
+      if (Math.abs(x) <= 2.1 && z <= -23 && z >= -43) return 0.68;
+      // Main mosaic hall floor
+      return 0.6;
     }
+    // Royal Court Front Entry Stairs
+    if (Math.abs(x) <= 3.6 && z <= -19.1 && z > -20.8) {
+      return z <= -20.1 ? 0.45 : 0.25;
+    }
+
+    // 2. Ganga Wooden Piers (x = -18 and x = 16, z: -58.6..-70.2)
+    if ((Math.abs(x + 18) <= 2.7 || Math.abs(x - 16) <= 2.7) && z <= -58.5 && z >= -70.2) {
+      return 0.56;
+    }
+
+    // 3. Ganga Stone Ghats (3 stepped tiers along the river)
+    if (Math.abs(x) <= 62 && z <= -54.4 && z >= -62.4) {
+      if (z >= -57.5) return 0.50; // Top ghat step
+      if (z >= -60.1) return 0.25; // Second ghat step (no longer sinks!)
+      return 0.04;                 // Water's edge step
+    }
+
+    // 4. Walk-In Timber Townhouses (exact plinth height = 0.22, never floats!)
+    const townhouses = [
+      [-28, 26],
+      [-44, 28],
+      [-44, 14]
+    ];
+    for (const [hx, hz] of townhouses) {
+      if (Math.abs(x - hx) <= 4.9 && Math.abs(z - hz) <= 4.9) {
+        return 0.22;
+      }
+    }
+
+    // 5. Inner Garrison (42, 10) & Palace Kitchen Courtyard (40, -18)
+    if (Math.abs(x - 42) <= 6.0 && Math.abs(z - 10) <= 5.0) return 0.25;
+    if (Math.abs(x - 40) <= 6.0 && Math.abs(z + 18) <= 5.0) return 0.25;
+
+    // 6. Avenue Stone Roads (0.04 height)
+    if (Math.abs(x) <= 3.4 && z >= -22 && z <= 50) return 0.04;
+    if (Math.abs(z - 4) <= 2.7 && Math.abs(x) <= 48) return 0.04;
+    if (Math.abs(z + 53) <= 2.5 && Math.abs(x) <= 44) return 0.04;
   }
-  return highestFloor;
+
+  // Gupta Chapter Platforms
+  if (questSystem.chapter === 'gupta') {
+    if (Math.abs(x) <= 14 && z <= -18 && z >= -44) return 0.6;
+    if (Math.hypot(x - 24, z + 10) <= 9) return 0.45;
+    if (Math.hypot(x + 24, z + 10) <= 9) return 0.45;
+  }
+
+  // Flat city paving & outer ground (Kavi, Royal Scholar, Nanda outside townhouses)
+  return 0.01;
 }
-
-
-
 let lastTime = performance.now();
 function animate(now) {
   requestAnimationFrame(animate);
