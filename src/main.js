@@ -415,16 +415,25 @@ const downVec = new THREE.Vector3(0, -1, 0);
 const rayOrigin = new THREE.Vector3();
 
 function getPlatformHeight(x, z, currentY) {
-  rayOrigin.set(x, Math.max(currentY + 1.2, 2.5), z);
+  rayOrigin.set(x, currentY + 0.85, z);
   footRay.camera = camera;
   footRay.set(rayOrigin, downVec);
+
+  const ignoredRoots = new Set();
+  if (playerState.char?.root) ignoredRoots.add(playerState.char.root);
+  for (const npc of npcManager.npcs) {
+    if (npc.char?.root) ignoredRoots.add(npc.char.root);
+  }
+  for (const enemy of combatSystem.enemies) {
+    if (enemy.char?.root) ignoredRoots.add(enemy.char.root);
+  }
 
   const solidMeshes = [];
   const rootList = world.group ? world.group.children : scene.children;
   for (const child of rootList) {
-    if (child === playerState.char?.root) continue;
+    if (ignoredRoots.has(child)) continue;
     child.traverse((obj) => {
-      if (obj.isMesh && obj.visible) {
+      if (obj.isMesh && obj.visible && !obj.userData?.ignoreFloor) {
         solidMeshes.push(obj);
       }
     });
@@ -432,12 +441,14 @@ function getPlatformHeight(x, z, currentY) {
 
   const hits = footRay.intersectObjects(solidMeshes, false);
 
+  let highestFloor = 0;
   for (const hit of hits) {
-    if (hit.point.y <= Math.max(currentY + 1.1, 2.2) && hit.point.y >= 0) {
-      return hit.point.y;
+    const isFlatTop = !hit.face || hit.face.normal.y > 0.75;
+    if (isFlatTop && hit.point.y <= currentY + 0.45 && hit.point.y > highestFloor) {
+      highestFloor = hit.point.y;
     }
   }
-  return 0;
+  return highestFloor;
 }
 
 let lastTime = performance.now();
@@ -450,9 +461,13 @@ function animate(now) {
   world.update(dt, elapsed);
   npcManager.update(dt, elapsed, questSystem, playerState);
   
- for (const npc of npcManager.npcs) {
+for (const npc of npcManager.npcs) {
     if (npc.char && npc.char.root) {
-      npc.char.root.position.y = getPlatformHeight(npc.x, npc.z, 0);
+      if (npc._floorChapter !== questSystem.chapter) {
+        npc._baseY = getPlatformHeight(npc.x, npc.z, 0.5);
+        npc._floorChapter = questSystem.chapter;
+      }
+      npc.char.root.position.y = npc._baseY;
     }
   }
   if (playerState.started && !ui.isAnyModalOpen()) {
@@ -498,7 +513,7 @@ function animate(now) {
 
 if (window.__updateGuptaFX) window.__updateGuptaFX(elapsed);
   
- const targetFloorY = getPlatformHeight(playerState.x, playerState.z, playerState.char.root.position.y) + 0.1;
+ const targetFloorY = getPlatformHeight(playerState.x, playerState.z, playerState.char.root.position.y);
      const floorY = playerState.char.root.position.y + (targetFloorY - playerState.char.root.position.y) * 0.4;
     
     playerState.char.root.position.set(playerState.x, floorY, playerState.z);
