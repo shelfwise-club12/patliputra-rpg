@@ -415,25 +415,24 @@ const downVec = new THREE.Vector3(0, -1, 0);
 const rayOrigin = new THREE.Vector3();
 
 function getPlatformHeight(x, z, currentY) {
-  // Cast a ray straight down from waist/chest height (1.6 units above ground)
   rayOrigin.set(x, Math.max(currentY + 1.2, 2.5), z);
+  footRay.camera = camera;
   footRay.set(rayOrigin, downVec);
 
-  // Check all meshes in the active world (Pataliputra or Gupta)
-  const worldMeshes = world.group ? world.group.children : scene.children;
-  const hits = footRay.intersectObjects(worldMeshes, true);
- for (const hit of hits) {
-    let isPlayer = false;
-    let obj = hit.object;
-    while (obj) {
-      if (obj === playerState.char?.root) {
-        isPlayer = true;
-        break;
+  const solidMeshes = [];
+  const rootList = world.group ? world.group.children : scene.children;
+  for (const child of rootList) {
+    if (child === playerState.char?.root) continue;
+    child.traverse((obj) => {
+      if (obj.isMesh && obj.visible) {
+        solidMeshes.push(obj);
       }
-      obj = obj.parent;
-    }
-    if (isPlayer) continue;
+    });
+  }
 
+  const hits = footRay.intersectObjects(solidMeshes, false);
+
+  for (const hit of hits) {
     if (hit.point.y <= Math.max(currentY + 1.1, 2.2) && hit.point.y >= 0) {
       return hit.point.y;
     }
