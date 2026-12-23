@@ -160,17 +160,20 @@ export function createCharacterMesh(options = {}) {
   headGroup.add(head);
 
   // Eyes & Brows
-  const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xf7f5ef });
-  const pupilMat = new THREE.MeshBasicMaterial({ color: 0x1a120b });
-  [-0.085, 0.085].forEach((ex) => {
-    const ew = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), eyeWhiteMat);
-    ew.scale.set(1.1, 0.75, 0.5);
-    ew.position.set(ex, 0.03, 0.21);
-    const ep = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), pupilMat);
-    ep.position.set(ex, 0.03, 0.225);
-    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.018, 0.02), hairMat);
-    brow.position.set(ex, 0.075, 0.22);
-    headGroup.add(ew, ep, brow);
+ const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xf7f5ef });
+  const irisMat = new THREE.MeshBasicMaterial({ color: 0x2b180c });
+  const lidMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.72 });
+  [-0.082, 0.082].forEach((ex) => {
+    const ew = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 6), eyeWhiteMat);
+    ew.scale.set(1.15, 0.68, 0.45);
+    ew.position.set(ex, 0.028, 0.212);
+    const ep = new THREE.Mesh(new THREE.SphereGeometry(0.019, 8, 6), irisMat);
+    ep.position.set(ex, 0.028, 0.224);
+    const lid = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.016, 0.028), lidMat);
+    lid.position.set(ex, 0.044, 0.218);
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.078, 0.016, 0.02), hairMat);
+    brow.position.set(ex, 0.072, 0.222);
+    headGroup.add(ew, ep, lid, brow);
   });
 
   // Nose
@@ -345,25 +348,48 @@ export function createCharacterMesh(options = {}) {
     rightLeg,
     leftArmPivot,
     rightArmPivot,
-    animateWalk(phase, moving) {
+  animateWalk(phase, moving) {
       if (moving) {
-        leftLeg.rotation.x = Math.sin(phase) * 0.55;
-        rightLeg.rotation.x = -Math.sin(phase) * 0.55;
-        leftArmPivot.rotation.x = -Math.sin(phase) * 0.45;
+        const swing = Math.sin(phase);
+        const bounce = Math.abs(Math.cos(phase));
+        leftLeg.rotation.x = swing * 0.62;
+        rightLeg.rotation.x = -swing * 0.62;
+        leftArmPivot.rotation.x = -swing * 0.52;
+        leftArmPivot.rotation.z = -0.08;
+        // Subtle torso bounce & shoulder twist while running
+        torsoGroup.position.y = 1.22 + bounce * 0.045;
+        torsoGroup.rotation.y = -swing * 0.09;
+        headGroup.position.y = 1.84 + bounce * 0.045;
+        headGroup.rotation.y = swing * 0.05;
       } else {
-        leftLeg.rotation.x *= 0.8;
-        rightLeg.rotation.x *= 0.8;
-        leftArmPivot.rotation.x *= 0.8;
+        leftLeg.rotation.x *= 0.82;
+        rightLeg.rotation.x *= 0.82;
+        leftArmPivot.rotation.x *= 0.82;
+        torsoGroup.rotation.y *= 0.82;
+        // Natural breathing & subtle head look when standing still
+        const t = performance.now() * 0.0022;
+        const breath = Math.sin(t);
+        torsoGroup.position.y = 1.22 + breath * 0.016;
+        headGroup.position.y = 1.84 + breath * 0.016;
+        headGroup.rotation.y = Math.sin(t * 0.45) * 0.12;
       }
     },
-   animateIdle(elapsed, seed = 0) {
+    animateIdle(elapsed, seed = 0, talking = false) {
       const breath = Math.sin(elapsed * 2.1 + seed);
       torsoGroup.position.y = 1.22 + breath * 0.018;
       torsoGroup.scale.set(1 + breath * 0.018, 1, 1 + breath * 0.018);
-      headGroup.rotation.y = Math.sin(elapsed * 0.9 + seed) * 0.16;
-      headGroup.rotation.x = Math.sin(elapsed * 1.3 + seed) * 0.04;
-      leftArmPivot.rotation.z = -0.06 + Math.sin(elapsed * 1.6 + seed) * 0.03;
-      rightArmPivot.rotation.z = 0.06 - Math.sin(elapsed * 1.6 + seed) * 0.03;
+      if (talking) {
+        // Expressive hand gestures & head nods when speaking in dialogue
+        headGroup.rotation.x = Math.sin(elapsed * 5.2 + seed) * 0.08;
+        headGroup.rotation.y = Math.sin(elapsed * 2.4 + seed) * 0.14;
+        rightArmPivot.rotation.x = -0.45 + Math.sin(elapsed * 4.5 + seed) * 0.25;
+        leftArmPivot.rotation.x = -0.3 + Math.cos(elapsed * 3.8 + seed) * 0.2;
+      } else {
+        headGroup.rotation.y = Math.sin(elapsed * 0.9 + seed) * 0.16;
+        headGroup.rotation.x = Math.sin(elapsed * 1.3 + seed) * 0.04;
+        rightArmPivot.rotation.x *= 0.85;
+        leftArmPivot.rotation.x *= 0.85;
+        leftArmPivot.rotation.z = -0.06 + Math.sin(elapsed * 1.6 + seed) * 0.03;
+        rightArmPivot.rotation.z = 0.06 - Math.sin(elapsed * 1.6 + seed) * 0.03;
+      }
     }
-  };
-}
