@@ -415,7 +415,7 @@ const downVec = new THREE.Vector3(0, -1, 0);
 const rayOrigin = new THREE.Vector3();
 
 function getPlatformHeight(x, z, currentY) {
-  rayOrigin.set(x, currentY + 0.85, z);
+  rayOrigin.set(x, 2.2, z);
   footRay.camera = camera;
   footRay.set(rayOrigin, downVec);
 
@@ -428,28 +428,39 @@ function getPlatformHeight(x, z, currentY) {
     if (enemy.char?.root) ignoredRoots.add(enemy.char.root);
   }
 
-  const solidMeshes = [];
+  const floorMeshes = [];
   const rootList = world.group ? world.group.children : scene.children;
   for (const child of rootList) {
     if (ignoredRoots.has(child)) continue;
     child.traverse((obj) => {
-      if (obj.isMesh && obj.visible && !obj.userData?.ignoreFloor) {
-        solidMeshes.push(obj);
+      if (!obj.isMesh || !obj.visible) return;
+      if (!obj.geometry.boundingBox) obj.geometry.computeBoundingBox();
+      const bb = obj.geometry.boundingBox;
+      const sizeX = (bb.max.x - bb.min.x) * obj.scale.x;
+      const sizeZ = (bb.max.z - bb.min.z) * obj.scale.z;
+      // Only treat wide floors/platforms (>= 3.0 units wide & deep) as walkable ground
+      if (sizeX >= 3.0 && sizeZ >= 3.0) {
+        floorMeshes.push(obj);
       }
     });
   }
 
-  const hits = footRay.intersectObjects(solidMeshes, false);
+  const hits = footRay.intersectObjects(floorMeshes, false);
+
+  // Docks/Ghats (z <= -50) allow up to 1.5 height; city platforms/Royal Court allow up to 0.85
+  const maxAllowedHeight = z <= -50 ? 1.5 : 0.85;
 
   let highestFloor = 0;
   for (const hit of hits) {
-    const isFlatTop = !hit.face || hit.face.normal.y > 0.75;
-    if (isFlatTop && hit.point.y <= currentY + 0.45 && hit.point.y > highestFloor) {
+    const isFlatTop = !hit.face || hit.face.normal.y > 0.85;
+    if (isFlatTop && hit.point.y <= maxAllowedHeight && hit.point.y > highestFloor) {
       highestFloor = hit.point.y;
     }
   }
   return highestFloor;
 }
+
+
 
 let lastTime = performance.now();
 function animate(now) {
@@ -464,7 +475,7 @@ function animate(now) {
 for (const npc of npcManager.npcs) {
     if (npc.char && npc.char.root) {
       if (npc._floorChapter !== questSystem.chapter) {
-        npc._baseY = getPlatformHeight(npc.x, npc.z, 0.5);
+        npc._baseY = getPlatformHeight(npc.x, npc.z, 0);
         npc._floorChapter = questSystem.chapter;
       }
       npc.char.root.position.y = npc._baseY;
