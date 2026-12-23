@@ -286,3 +286,4 @@ export function createWorldMaterials() {
     nalandaBrick: new THREE.MeshStandardMaterial({ map: nalandaBrickTex, bumpMap: nalandaBrickTex, bumpScale: 0.06, roughness: 0.78 }),
     marbleCream: new THREE.MeshStandardMaterial({ color: 0xf5ebd7, roughness: 0.3, metalness: 0.06 })
   };
+}
