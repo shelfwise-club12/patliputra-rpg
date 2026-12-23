@@ -488,9 +488,19 @@ html, body {
 .close-btn:hover { color: #fff; border-color: var(--gold); }
 
 /* Dialogue Modal */
+.modal-backdrop:has(.dialogue-card) {
+  align-items: flex-end;
+  background: rgba(10, 7, 4, 0.22);
+  backdrop-filter: none;
+  padding-bottom: 18px;
+}
+
 .dialogue-card {
-  width: 680px;
+  width: 760px;
   max-width: 95vw;
+  background: rgba(24, 17, 12, 0.92);
+  padding: 16px 22px;
+  box-shadow: 0 -6px 32px rgba(0, 0, 0, 0.65);
 }
 
 .dialogue-header {
