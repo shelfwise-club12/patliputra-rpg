@@ -551,17 +551,17 @@ if (window.__updateGuptaFX) window.__updateGuptaFX(elapsed);
     ui.setInteractPrompt(null);
   }
 
-  // Smooth third-person camera behind player
-  const targetY = playerState.char.root.position.y + 1.5;
-  const horizDist = camDist * Math.cos(camPitch);
-  const vertDist = camDist * Math.sin(camPitch);
+const inDialogue = ui.isAnyModalOpen() && playerState.started;
+  const activeDist = inDialogue ? 5.2 : camDist;
+  const targetY = playerState.char.root.position.y + (inDialogue ? 1.35 : 1.5);
+  const horizDist = activeDist * Math.cos(camPitch);
+  const vertDist = activeDist * Math.sin(camPitch);
   camera.position.set(
     playerState.x + Math.sin(camYaw) * horizDist,
     targetY + vertDist,
     playerState.z + Math.cos(camYaw) * horizDist
   );
   camera.lookAt(playerState.x, targetY, playerState.z);
-
   renderer.render(scene, camera);
 }
 requestAnimationFrame(animate);
