@@ -392,5 +392,6 @@ export function createCharacterMesh(options = {}) {
         leftArmPivot.rotation.z = -0.06 + Math.sin(elapsed * 1.6 + seed) * 0.03;
         rightArmPivot.rotation.z = 0.06 - Math.sin(elapsed * 1.6 + seed) * 0.03;
       }
+    }
     };
     }
