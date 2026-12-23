@@ -422,19 +422,22 @@ function getPlatformHeight(x, z, currentY) {
   // Check all meshes in the active world (Pataliputra or Gupta)
   const worldMeshes = world.group ? world.group.children : scene.children;
   const hits = footRay.intersectObjects(worldMeshes, true);
-for (const hit of hits) {
-    // Skip the player's own character mesh so the ray only hits floors/platforms!
+ for (const hit of hits) {
     let isPlayer = false;
-    hit.object.traverseAncestors((a) => {
-      if (a === playerState.char?.root) isPlayer = true;
-    });
+    let obj = hit.object;
+    while (obj) {
+      if (obj === playerState.char?.root) {
+        isPlayer = true;
+        break;
+      }
+      obj = obj.parent;
+    }
     if (isPlayer) continue;
 
     if (hit.point.y <= Math.max(currentY + 1.1, 2.2) && hit.point.y >= 0) {
       return hit.point.y;
     }
   }
- 
   return 0;
 }
 
@@ -496,7 +499,7 @@ function animate(now) {
 
 if (window.__updateGuptaFX) window.__updateGuptaFX(elapsed);
   
- const targetFloorY = getPlatformHeight(playerState.x, playerState.z, playerState.char.root.position.y);
+ const targetFloorY = getPlatformHeight(playerState.x, playerState.z, playerState.char.root.position.y) + 0.1;
      const floorY = playerState.char.root.position.y + (targetFloorY - playerState.char.root.position.y) * 0.4;
     
     playerState.char.root.position.set(playerState.x, floorY, playerState.z);
