@@ -240,44 +240,51 @@ export class NpcManager {
     });
   }
 
-  update(dt, elapsed, questSystem, playerPos = null) {
+update(dt, elapsed, questSystem, playerPos = null) {
     for (const npc of this.npcs) {
       npc.marker.rotation.y = elapsed * 2;
       npc.marker.position.y = 3.05 + Math.sin(elapsed * 3 + npc.x) * 0.1;
-      npc.char.animateIdle(elapsed, npc.x * 0.3);
+
+      let talking = false;
+      let targetYaw = npc.rotY;
 
       if (playerPos) {
         const dist = Math.hypot(npc.x - playerPos.x, npc.z - playerPos.z);
         npc.nameplate.visible = dist < 24;
-      }
 
-      if (npc.id === 'royal_chef') {
-        npc.marker.visible = questSystem.getQuest('royal_chef')?.status !== 'completed';
-      } else if (npc.id === 'royal_scholar') {
-        npc.marker.visible = questSystem.getQuest('royal_scholar')?.status !== 'completed';
-      } else if (npc.id === 'megasthenes') {
-        npc.marker.visible = questSystem.getQuest('megasthenes_indika')?.status !== 'completed';
-      } else if (npc.id === 'chanakya') {
-        npc.marker.visible = questSystem.getQuest('chanakya_spy')?.status !== 'completed';
-      } else if (npc.id === 'emperor') {
-        npc.marker.visible = questSystem.royalCourtUnlocked;
-      } else {
-        npc.marker.visible = !questSystem.localsSpoken.has(npc.id);
-      }
-    }
-
-    if (this.chapter === 'gupta') {
-      for (const npc of this.npcs) {
-        npc.marker.rotation.y = elapsed * 2;
-        npc.marker.position.y = 3.05 + Math.sin(elapsed * 3 + npc.x) * 0.1;
-        npc.char.animateIdle(elapsed, npc.x * 0.3);
-        if (playerPos) {
-          npc.nameplate.visible = Math.hypot(npc.x - playerPos.x, npc.z - playerPos.z) < 26;
+        // Smoothly turn to face the player when nearby, and gesture when in conversation range
+        if (dist < 5.5) {
+          targetYaw = Math.atan2(playerPos.x - npc.x, playerPos.z - npc.z);
+          if (dist < 3.6) talking = true;
         }
       }
-      return;
+
+      // Smooth shortest-angle rotation interpolation
+      let diff = targetYaw - npc.char.root.rotation.y;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      npc.char.root.rotation.y += diff * Math.min(1, dt * 6);
+
+      npc.char.animateIdle(elapsed, npc.x * 0.3, talking);
+
+      if (this.chapter === 'maurya') {
+        if (npc.id === 'royal_chef') {
+          npc.marker.visible = questSystem.getQuest('royal_chef')?.status !== 'completed';
+        } else if (npc.id === 'royal_scholar') {
+          npc.marker.visible = questSystem.getQuest('royal_scholar')?.status !== 'completed';
+        } else if (npc.id === 'megasthenes') {
+          npc.marker.visible = questSystem.getQuest('megasthenes_indika')?.status !== 'completed';
+        } else if (npc.id === 'chanakya') {
+          npc.marker.visible = questSystem.getQuest('chanakya_spy')?.status !== 'completed';
+        } else if (npc.id === 'emperor') {
+          npc.marker.visible = questSystem.royalCourtUnlocked;
+        } else {
+          npc.marker.visible = !questSystem.localsSpoken.has(npc.id);
+        }
+      }
     }
 
+    if (this.chapter === 'gupta') return;
     for (const w of this.ambientPeople) {
       const segLen = Math.hypot(w.bx - w.ax, w.bz - w.az) || 1;
       w.t += (w.speed / segLen) * dt * w.dir;
