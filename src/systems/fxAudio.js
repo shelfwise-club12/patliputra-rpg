@@ -77,3 +77,53 @@ export function spawnGuptaParticles(scene) {
     particles.geometry.attributes.position.needsUpdate = true;
   };
 }
+let marketGain = null;
+let marketStarted = false;
+
+export function updateSpatialMarketAudio(playerX, playerZ, isActive) {
+  if (!isActive) {
+    if (marketGain && audioCtx) marketGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.2);
+    return;
+  }
+
+  // Distance to Bustling Market Square center (25, 28)
+  const dist = Math.hypot(playerX - 25, playerZ - 28);
+  const maxRange = 36;
+  const targetVol = dist < maxRange ? Math.pow(1 - dist / maxRange, 1.6) * 0.06 : 0;
+
+  if (!marketStarted && targetVol > 0.002) {
+    const ctx = getCtx();
+    marketStarted = true;
+    const bufferSize = ctx.sampleRate * 3;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let lastOut = 0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      data[i] = (lastOut + 0.04 * white) / 1.04;
+      lastOut = data[i];
+      data[i] *= 2.5;
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    noise.loop = true;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 420;
+    filter.Q.value = 1.4;
+
+    marketGain = ctx.createGain();
+    marketGain.gain.value = 0;
+
+    noise.connect(filter);
+    filter.connect(marketGain);
+    marketGain.connect(ctx.destination);
+    noise.start();
+  }
+
+  if (marketGain && audioCtx) {
+    marketGain.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.15);
+  }
+}
