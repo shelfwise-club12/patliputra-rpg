@@ -186,7 +186,7 @@ export class QuestSystem {
     return { x: active.marker.x, z: active.marker.z, label: active.title };
   }
 
-  getAllActiveMarkers() {
+getAllActiveMarkers() {
     return this.quests
       .filter((q) => q.status === 'active')
       .map((q) => {
@@ -195,5 +195,62 @@ export class QuestSystem {
         }
         return { x: q.marker.x, z: q.marker.z, label: q.title };
       });
+  }
+
+  exportState() {
+    return {
+      chapter: this.chapter,
+      eraCodex: this.eraCodex,
+      inventoryIds: this.inventory.map((i) => i.id),
+      localsSpoken: Array.from(this.localsSpoken),
+      spyClues: Array.from(this.spyClues),
+      monumentsInspected: Array.from(this.monumentsInspected),
+      royalCourtUnlocked: this.royalCourtUnlocked,
+      choicesSummary: [...this.choicesSummary],
+      chefScore: this.chefScore,
+      scholarScore: this.scholarScore,
+      quests: this.quests.map((q) => ({
+        id: q.id,
+        status: q.status,
+        steps: q.steps.map((s) => ({ id: s.id, done: s.done }))
+      }))
+    };
+  }
+
+  importState(data) {
+    if (!data) return;
+    this.chapter = data.chapter || 'maurya';
+    this.eraCodex = data.eraCodex || null;
+    this.inventory = (data.inventoryIds || ['envoy_seal'])
+      .map((id) => ITEMS[id])
+      .filter(Boolean);
+    this.localsSpoken = new Set(data.localsSpoken || []);
+    this.spyClues = new Set(data.spyClues || []);
+    this.monumentsInspected = new Set(data.monumentsInspected || []);
+    this.royalCourtUnlocked = Boolean(data.royalCourtUnlocked);
+    this.choicesSummary = data.choicesSummary || [];
+    this.chefScore = data.chefScore || null;
+    this.scholarScore = data.scholarScore || null;
+
+    if (this.chapter === 'gupta' && !this.quests.some((q) => q.id === 'gupta_astronomy')) {
+      const guptaQuests = GUPTA_QUEST_DEFINITIONS.map((q) => ({
+        ...q,
+        status: 'active',
+        steps: q.steps.map((s) => ({ ...s, done: false }))
+      }));
+      this.quests.push(...guptaQuests);
+    }
+
+    (data.quests || []).forEach((savedQ) => {
+      const target = this.getQuest(savedQ.id);
+      if (!target) return;
+      target.status = savedQ.status;
+      savedQ.steps.forEach((savedS) => {
+        const step = target.steps.find((s) => s.id === savedS.id);
+        if (step) step.done = savedS.done;
+      });
+    });
+
+    this.onStateChanged();
   }
 }
