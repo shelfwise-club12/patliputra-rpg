@@ -352,22 +352,22 @@ ui.showToast(obj.message);
 }
 }
 function triggerOpeningDialogue() {
-ui.openDialogue({
-speaker: ${playerState.name} (${playerState.gender === 'female' ? 'Mauryan Warrior' : 'Mauryan Envoy'}),
-role: 'Outside Pataliputra’s Southern Palisade',
-text: "I am ${playerState.name}, envoy of the Mauryan frontier. At last, the wooden palisades and watchtowers of Pataliputra rise before me—yet border bandits block the dusty road ahead!",
-choices: [
-{
-label: 'Draw your weapon and clear the 3 border bandits! (Combat Tutorial)',
-next: () => ({
-speaker: 'Combat & Exploration Tutorial',
-role: 'Border Road Briefing',
-text: '• Move: W A S D\n• Orbit Camera: Drag Mouse or Arrow Keys\n• Sword / Spear Attack: Left-Click on the arena\n• Interact with NPCs & Relics: E\n• Quest Log: J   |   Inventory: I\n\nDefeat the 3 border bandits ahead to open the City Gate into Pataliputra!',
-choices: [{ label: 'Ready for Battle!', close: true }]
-})
-}
-]
-});
+  ui.openDialogue({
+    speaker: `${playerState.name} (${playerState.gender === 'female' ? 'Mauryan Warrior' : 'Mauryan Envoy'})`,
+    role: 'Outside Pataliputra’s Southern Palisade',
+    text: `"I am ${playerState.name}, envoy of the Mauryan frontier. At last, the wooden palisades and watchtowers of Pataliputra rise before me—yet border bandits block the dusty road ahead!"`,
+    choices: [
+      {
+        label: 'Draw your weapon and clear the 3 border bandits! (Combat Tutorial)',
+        next: () => ({
+          speaker: 'Combat & Exploration Tutorial',
+          role: 'Border Road Briefing',
+          text: '• Move: W A S D\n• Orbit Camera: Drag Mouse or Arrow Keys\n• Sword / Spear Attack: Left-Click on the arena\n• Interact with NPCs & Relics: E\n• Quest Log: J   |   Inventory: I\n\nDefeat the 3 border bandits ahead to open the City Gate into Pataliputra!',
+          choices: [{ label: 'Ready for Battle!', close: true }]
+        })
+      }
+    ]
+  });
 }
 ui.init({
 questSystem,
