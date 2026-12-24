@@ -165,6 +165,25 @@ export class UIManager {
 
     this.el.finaleContinueBtn.addEventListener('click', () => this.el.finaleModal.classList.add('hidden'));
     this.el.finaleRestartBtn.addEventListener('click', () => window.location.reload());
+     document.getElementById('finale-share-btn')?.addEventListener('click', () => {
+      const p = this.playerState;
+      const qs = this.questSystem;
+      const completedCount = qs.quests.filter((q) => q.status === 'completed').length;
+      const rank = p.gender === 'female' ? 'First Warrior-Envoy' : 'Grand Envoy';
+      const shareText =
+        `☸ PATALIPUTRA: CHRONICLES OF THE MAURYA EMPIRE ☸\n` +
+        `👑 Envoy: ${p.name} (${rank})\n` +
+        `📜 Quests: ${completedCount}/${qs.quests.length} | 🏛️ Scholar Quiz: ${qs.scholarScore || 'Passed'} | 🍲 Banquet: ${qs.chefScore || '10/10'}\n` +
+        `🏺 Relics Collected: ${qs.inventory.length}\n` +
+        `Play the 3D History RPG: https://github.io`;
+
+      navigator.clipboard.writeText(shareText).then(() => {
+        this.showToast('Scorecard copied! Paste it on WhatsApp to challenge friends.');
+      }).catch(() => {
+        this.showToast('Could not copy automatically—select and copy your stats above.');
+      });
+    });
+
 
     this.setupChefDragAndDrop();
     this.el.quizNextBtn.addEventListener('click', () => this.advanceQuiz());
@@ -439,10 +458,31 @@ export class UIManager {
     }
     if (document.pointerLockElement) document.exitPointerLock();
     this.el.dialogueModal.classList.remove('hidden');
-    this.el.dialogueSpeaker.textContent = node.speaker;
-    this.el.dialogueRole.textContent = node.role || '';
-    this.el.dialogueBody.textContent = node.text;
-    this.el.dialogueChoices.innerHTML = '';
+    const glossary = {
+      'Namaste': 'Greetings — I bow to the divine in you',
+      'Prakrit': 'Ancient vernacular language used in Ashoka’s edicts',
+      'Bharatavarsha': 'Ancient classical name for the Indian subcontinent',
+      'Dhamma': 'Prakrit for Dharma — righteous duty, compassion & non-violence',
+      'Chairete': 'Ancient Greek greeting meaning "Rejoice / Greetings!"',
+      'Arthashastra': 'Kautilya’s ancient Sanskrit treatise on statecraft & economics',
+      'Indika': 'Megasthenes’ famous Greek chronicle of Mauryan India',
+      'Shunya': 'Sanskrit for Zero — formalized as a place-value digit by Aryabhata',
+      'Meghaduta': 'Kalidasa’s famous Sanskrit lyric poem "The Cloud Messenger"'
+    };
+
+    let escaped = node.text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+
+    Object.entries(glossary).forEach(([term, meaning]) => {
+      const regex = new RegExp(`\\b(${term})\\b`, 'g');
+      escaped = escaped.replace(
+        regex,
+        `<span class="bilingual-term" tabindex="0" data-meaning="${meaning}">$1</span>`
+      );
+    });
+    this.el.dialogueBody.innerHTML = escaped;
 
     (node.choices || []).forEach((ch, idx) => {
       const btn = document.createElement('button');
