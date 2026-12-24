@@ -481,68 +481,73 @@ function loadGameProgress() {
 document.getElementById('btn-save-game')?.addEventListener('click', () => saveGameProgress(false));
 const continueBtn = document.getElementById('continue-game-btn');
 if (continueBtn && localStorage.getItem(SAVE_KEY)) {
-continueBtn.classList.remove('hidden');
-continueBtn.addEventListener('click', loadGameProgress);
+  continueBtn.classList.remove('hidden');
+  continueBtn.addEventListener('click', loadGameProgress);
 }
+
 // Mobile Touch Joystick & Action Controls
 const joyInput = { x: 0, y: 0 };
 const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 if (isTouchDevice) {
-document.getElementById('mobile-controls')?.classList.remove('hidden');
+  document.getElementById('mobile-controls')?.classList.remove('hidden');
 }
+
 const joyZone = document.getElementById('joy-zone');
 const joyKnob = document.getElementById('joy-knob');
 let joyTouchId = null;
+
 if (joyZone && joyKnob) {
-const updateJoy = (clientX, clientY) => {
-const rect = joyZone.getBoundingClientRect();
-const cx = rect.left + rect.width / 2;
-const cy = rect.top + rect.height / 2;
-const maxR = 38;
-let dx = clientX - cx;
-let dy = clientY - cy;
-const dist = Math.hypot(dx, dy);
-if (dist > maxR) {
-dx = (dx / dist) * maxR;
-dy = (dy / dist) * maxR;
+  const updateJoy = (clientX, clientY) => {
+    const rect = joyZone.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const maxR = 38;
+    let dx = clientX - cx;
+    let dy = clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxR) {
+      dx = (dx / dist) * maxR;
+      dy = (dy / dist) * maxR;
+    }
+    joyKnob.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
+    joyInput.x = dx / maxR;
+    joyInput.y = dy / maxR;
+  };
+
+  joyZone.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    const t = e.changedTouches[0];
+    joyTouchId = t.identifier;
+    updateJoy(t.clientX, t.clientY);
+  }, { passive: false });
+
+  joyZone.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    for (const t of e.changedTouches) {
+      if (t.identifier === joyTouchId) updateJoy(t.clientX, t.clientY);
+    }
+  }, { passive: false });
+
+  const resetJoy = () => {
+    joyTouchId = null;
+    joyInput.x = 0;
+    joyInput.y = 0;
+    joyKnob.style.transform = 'translate(0px, 0px)';
+  };
+  joyZone.addEventListener('touchend', resetJoy);
+  joyZone.addEventListener('touchcancel', resetJoy);
 }
-joyKnob.style.transform = translate(${dx}px, ${dy}px);
-joyInput.x = dx / maxR;
-joyInput.y = dy / maxR;
-};
-joyZone.addEventListener('touchstart', (e) => {
-e.preventDefault();
-const t = e.changedTouches[0];
-joyTouchId = t.identifier;
-updateJoy(t.clientX, t.clientY);
-}, { passive: false });
-joyZone.addEventListener('touchmove', (e) => {
-e.preventDefault();
-for (const t of e.changedTouches) {
-if (t.identifier === joyTouchId) updateJoy(t.clientX, t.clientY);
-}
-}, { passive: false });
-const resetJoy = () => {
-joyTouchId = null;
-joyInput.x = 0;
-joyInput.y = 0;
-joyKnob.style.transform = 'translate(0px, 0px)';
-};
-joyZone.addEventListener('touchend', resetJoy);
-joyZone.addEventListener('touchcancel', resetJoy);
-}
+
 let orbitTouchId = null;
 let lastTouchX = 0;
 let lastTouchY = 0;
 canvas.addEventListener('touchstart', (e) => {
-if (!playerState.started || ui.isAnyModalOpen()) return;
-const t = e.changedTouches[0];
-orbitTouchId = t.identifier;
-lastTouchX = t.clientX;
-lastTouchY = t.clientY;
+  if (!playerState.started || ui.isAnyModalOpen()) return;
+  const t = e.changedTouches[0];
+  orbitTouchId = t.identifier;
+  lastTouchX = t.clientX;
+  lastTouchY = t.clientY;
 }, { passive: true });
-canvas.addEventListener('touchmove', (e) => {
-if (!playerState.started || ui.isAnyModalOpen()) return;
 for (const t of e.changedTouches) {
 if (t.identifier === orbitTouchId) {
 camYaw -= (t.clientX - lastTouchX) * 0.0065;
