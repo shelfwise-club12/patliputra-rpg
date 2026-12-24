@@ -30,15 +30,14 @@
         </div>
         <div id="hud-active-objective" class="active-objective">Defeat the 3 border bandits to open Pataliputra's gate</div>
       </div>
-
-      <div class="hud-actions">
+<div class="hud-actions">
         <button id="btn-quest-log" class="hud-btn" title="Quest Log (J)">[J] Quests <span id="quest-count-badge" class="pill-count">1</span></button>
         <button id="btn-inventory" class="hud-btn" title="Inventory (I)">[I] Inventory <span id="inv-count-badge" class="pill-count">1</span></button>
         <button id="btn-codex" class="hud-btn" title="Era Codex (C)">[C] Codex</button>
+        <button id="btn-save-game" class="hud-btn" title="Save Progress">💾 Save</button>
         <button id="btn-controls-help" class="hud-btn" title="Controls">?</button>
       </div>
     </div>
-
     <!-- Bottom-Right Minimap -->
     <div id="minimap-panel" class="hidden">
       <div class="minimap-header">Pataliputra Map</div>
@@ -95,9 +94,13 @@
             <div class="gender-title">Female Mauryan Warrior</div>
             <div class="gender-desc">Equipped with Ashokan Bronze-Tipped Spear &amp; Crimson Drape</div>
           </button>
-        </div>
+    
+</div>
 
         <button id="start-game-btn" class="primary-btn">Begin Journey Outside the Walls</button>
+        <button id="continue-game-btn" class="secondary-btn hidden" style="margin-top: 10px; width: 100%;">
+          ▶ Continue Saved Journey
+        </button>
       </div>
     </div>
 
@@ -115,7 +118,6 @@
         <div id="dialogue-choices" class="dialogue-choices"></div>
       </div>
     </div>
-
     <!-- Quest Log Modal (J) -->
     <div id="quest-modal" class="modal-backdrop hidden">
       <div class="modal-card panel-card">
@@ -261,11 +263,63 @@
         <p id="finale-summary" class="finale-summary"></p>
         <div id="finale-stats" class="finale-stats"></div>
         <div class="minigame-footer">
+          <button id="finale-share-btn" class="primary-btn">📋 Copy Score to Share</button>
           <button id="finale-continue-btn" class="secondary-btn">Continue Exploring Pataliputra</button>
           <button id="finale-restart-btn" class="primary-btn">Start New Journey</button>
         </div>
       </div>
     </div>
+
+    <!-- Mobile Virtual Joystick & Action Buttons -->
+    <div id="mobile-controls" class="hidden">
+      <div id="joy-zone">
+        <div id="joy-base">
+          <div id="joy-knob"></div>
+        </div>
+      </div>
+      <div id="mobile-action-btns">
+        <button id="mob-interact-btn" type="button">💬 E</button>
+        <button id="mob-attack-btn" type="button">⚔️ Attack</button>
+      </div>
+    </div>
+
+    <style>
+      #mobile-controls {
+        position: fixed; inset: 0; pointer-events: none; z-index: 40;
+      }
+      #joy-zone {
+        position: absolute; left: 18px; bottom: 24px; width: 130px; height: 130px; pointer-events: auto; touch-action: none;
+      }
+      #joy-base {
+        width: 112px; height: 112px; border-radius: 50%;
+        background: rgba(35, 24, 14, 0.55); border: 2px solid rgba(224, 179, 84, 0.65);
+        position: relative; margin: 9px;
+      }
+      #joy-knob {
+        width: 44px; height: 44px; border-radius: 50%;
+        background: radial-gradient(circle, #f2c94c, #c46d22);
+        position: absolute; left: 34px; top: 34px; transition: transform 0.04s linear;
+      }
+      #mobile-action-btns {
+        position: absolute; right: 20px; bottom: 28px; display: flex; gap: 12px; pointer-events: auto;
+      }
+      #mobile-action-btns button {
+        padding: 14px 18px; border-radius: 999px; border: 2px solid #e0b354;
+        background: rgba(44, 28, 16, 0.85); color: #fff4d9; font-weight: 700; font-size: 15px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.4); touch-action: manipulation;
+      }
+      #mobile-action-btns button:active { transform: scale(0.94); background: #c46d22; }
+      .bilingual-term {
+        border-bottom: 1px dashed #e0b354; color: #ffd166; cursor: help; position: relative; font-weight: 600;
+      }
+      .bilingual-term:hover::after, .bilingual-term:focus::after {
+        content: attr(data-meaning);
+        position: absolute; bottom: 125%; left: 50%; transform: translateX(-50%);
+        background: #1f160e; color: #fff4d9; border: 1px solid #e0b354;
+        padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 400;
+        white-space: nowrap; z-index: 999; box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+      }
+    </style>
   </div>
 
   <script type="module" src="src/main.js"></script>
