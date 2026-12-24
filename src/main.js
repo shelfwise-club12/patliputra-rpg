@@ -370,104 +370,114 @@ function triggerOpeningDialogue() {
   });
 }
 ui.init({
-questSystem,
-playerState,
-onStartGame(name, gender) {
-playerState.name = name;
-playerState.gender = gender;
-playerState.started = true;
-spawnPlayerModel(gender);
-ui.updateHud(playerState, questSystem);
-triggerOpeningDialogue();
-}
+  questSystem,
+  playerState,
+  onStartGame(name, gender) {
+    playerState.name = name;
+    playerState.gender = gender;
+    playerState.started = true;
+    spawnPlayerModel(gender);
+    ui.updateHud(playerState, questSystem);
+    triggerOpeningDialogue();
+  }
 });
+
 // Save & Continue Progress System
 const SAVE_KEY = 'pataliputra_full_save_v1';
+
 function saveGameProgress(silent = false) {
-try {
-const payload = {
-savedAt: Date.now(),
-player: {
-name: playerState.name,
-gender: playerState.gender,
-x: playerState.x,
-z: playerState.z,
-yaw: playerState.yaw,
-hp: playerState.hp
-},
-gateOpen: mauryaWorld.isCityGateOpen(),
-courtOpen: mauryaWorld.isRoyalCourtOpen(),
-portalActive: mauryaWorld.isPortalActive(),
-questData: questSystem.exportState()
-};
-localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
-if (!silent) ui.showToast('💾 Progress Saved!');
-} catch {
-if (!silent) ui.showToast('Unable to save in private browsing mode.');
+  try {
+    const payload = {
+      savedAt: Date.now(),
+      player: {
+        name: playerState.name,
+        gender: playerState.gender,
+        x: playerState.x,
+        z: playerState.z,
+        yaw: playerState.yaw,
+        hp: playerState.hp
+      },
+      gateOpen: mauryaWorld.isCityGateOpen(),
+      courtOpen: mauryaWorld.isRoyalCourtOpen(),
+      portalActive: mauryaWorld.isPortalActive(),
+      questData: questSystem.exportState()
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+    if (!silent) ui.showToast('💾 Progress Saved!');
+  } catch {
+    if (!silent) ui.showToast('Unable to save in private browsing mode.');
+  }
 }
-}
+
 function loadGameProgress() {
-const raw = localStorage.getItem(SAVE_KEY);
-if (!raw) return false;
-try {
-const data = JSON.parse(raw);
-questSystem.importState(data.questData);
-playerState.name = data.player.name || 'Aryaman';
-playerState.gender = data.player.gender || 'male';
-playerState.x = data.player.x ?? 0;
-playerState.z = data.player.z ?? 82;
-playerState.yaw = data.player.yaw ?? Math.PI;
-playerState.hp = data.player.hp ?? 100;
-playerState.started = true;
-spawnPlayerModel(playerState.gender);
-playerState.char.root.rotation.y = playerState.yaw;
-if (data.gateOpen) {
-mauryaWorld.openCityGate();
-combatSystem.enemies.forEach((e) => {
-if (e.id !== 'market_spy') {
-e.alive = false;
-e.char.root.visible = false;
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (!raw) return false;
+  try {
+    const data = JSON.parse(raw);
+    questSystem.importState(data.questData);
+
+    playerState.name = data.player.name || 'Aryaman';
+    playerState.gender = data.player.gender || 'male';
+    playerState.x = data.player.x ?? 0;
+    playerState.z = data.player.z ?? 82;
+    playerState.yaw = data.player.yaw ?? Math.PI;
+    playerState.hp = data.player.hp ?? 100;
+    playerState.started = true;
+
+    spawnPlayerModel(playerState.gender);
+    playerState.char.root.rotation.y = playerState.yaw;
+
+    if (data.gateOpen) {
+      mauryaWorld.openCityGate();
+      combatSystem.enemies.forEach((e) => {
+        if (e.id !== 'market_spy') {
+          e.alive = false;
+          e.char.root.visible = false;
+        }
+      });
+    }
+    if (questSystem.hasItem('spy_dispatch')) {
+      const spy = combatSystem.getSpy();
+      if (spy) {
+        spy.alive = false;
+        spy.char.root.visible = false;
+      }
+    }
+    if (data.courtOpen) mauryaWorld.openRoyalCourt();
+    if (data.portalActive) mauryaWorld.activateTimePortal();
+
+    world.interactables.forEach((obj) => {
+      if (obj.type === 'collectible' && questSystem.hasItem(obj.itemId)) {
+        obj.collected = true;
+        if (obj.mesh) obj.mesh.visible = false;
+      }
+      if (obj.type === 'monument' && questSystem.monumentsInspected.has(obj.id)) {
+        obj.inspected = true;
+      }
+    });
+
+    if (questSystem.chapter === 'gupta') {
+      portalTriggered = true;
+      mauryaWorld.setVisible(false);
+      guptaWorld.setVisible(true);
+      world = guptaWorld;
+      window.__PATALIPUTRA__.world = guptaWorld;
+      npcManager.switchToGuptaChapter();
+      scene.background = new THREE.Color(0x9bd2f2);
+      scene.fog = new THREE.FogExp2(0xd9ecf5, 0.0026);
+    }
+
+    document.getElementById('character-select-modal').classList.add('hidden');
+    ui.showHud();
+    ui.updateHud(playerState, questSystem);
+    ui.showToast('Welcome back, ' + playerState.name + '!');
+    return true;
+  } catch (err) {
+    console.error(err);
+    return false;
+  }
 }
-});
-}
-if (questSystem.hasItem('spy_dispatch')) {
-const spy = combatSystem.getSpy();
-if (spy) {
-spy.alive = false;
-spy.char.root.visible = false;
-}
-}
-if (data.courtOpen) mauryaWorld.openRoyalCourt();
-if (data.portalActive) mauryaWorld.activateTimePortal();
-world.interactables.forEach((obj) => {
-if (obj.type === 'collectible' && questSystem.hasItem(obj.itemId)) {
-obj.collected = true;
-if (obj.mesh) obj.mesh.visible = false;
-}
-if (obj.type === 'monument' && questSystem.monumentsInspected.has(obj.id)) {
-obj.inspected = true;
-}
-});
-if (questSystem.chapter === 'gupta') {
-portalTriggered = true;
-mauryaWorld.setVisible(false);
-guptaWorld.setVisible(true);
-world = guptaWorld;
-window.PATALIPUTRA.world = guptaWorld;
-npcManager.switchToGuptaChapter();
-scene.background = new THREE.Color(0x9bd2f2);
-scene.fog = new THREE.FogExp2(0xd9ecf5, 0.0026);
-}
-document.getElementById('character-select-modal').classList.add('hidden');
-ui.showHud();
-ui.updateHud(playerState, questSystem);
-ui.showToast(Welcome back, ${playerState.name}!);
-return true;
-} catch (err) {
-console.error(err);
-return false;
-}
-}
+
 document.getElementById('btn-save-game')?.addEventListener('click', () => saveGameProgress(false));
 const continueBtn = document.getElementById('continue-game-btn');
 if (continueBtn && localStorage.getItem(SAVE_KEY)) {
