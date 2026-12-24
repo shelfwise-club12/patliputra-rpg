@@ -215,27 +215,41 @@ export class NpcManager {
     this.npcs = this.guptaNpcs;
   }
 
-  spawnAmbientCrowd() {
-    // Strolling citizens & Mauryan guards to make Pataliputra feel alive
+spawnAmbientCrowd() {
     const walkers = [
-      { ax: -6, az: 38, bx: -6, bz: 12, speed: 1.7, style: { tunicColor: 0xe6d3b3, drapeColor: 0x4b7d6e, hat: 'turban' } },
-      { ax: 6, az: 16, bx: 6, bz: 42, speed: 1.6, style: { tunicColor: 0xf0d8c8, drapeColor: 0xc24949, hat: 'braid', gender: 'female', tilak: true } },
-      { ax: 22, az: 28, bx: 38, bz: 28, speed: 1.5, style: { tunicColor: 0xdcc7a4, drapeColor: 0xd9822b, hat: 'none', beard: true } },
-      { ax: -26, az: -52, bx: 28, bz: -52, speed: 1.8, style: { tunicColor: 0xc7b18b, drapeColor: 0x2c4b7d, hat: 'turban' } },
-      { ax: -32, az: 4, bx: 32, bz: 4, speed: 2.1, style: { tunicColor: 0xe8d5b3, drapeColor: 0xa83329, hat: 'turban', weapon: 'spear', jewelry: true } },
-      { ax: -4, az: 45, bx: 4, bz: 45, speed: 1.4, style: { tunicColor: 0xe8d5b3, drapeColor: 0xa83329, hat: 'turban', weapon: 'spear' } }
+      { ax: -6, az: 38, bx: -6, bz: 12, speed: 1.7, greet: 'Pranam!', style: { tunicColor: 0xe6d3b3, drapeColor: 0x4b7d6e, hat: 'turban' } },
+      { ax: 6, az: 16, bx: 6, bz: 42, speed: 1.6, greet: 'Swagatam!', style: { tunicColor: 0xf0d8c8, drapeColor: 0xc24949, hat: 'braid', gender: 'female', tilak: true } },
+      { ax: 22, az: 28, bx: 38, bz: 28, speed: 1.5, greet: 'Karshapana!', style: { tunicColor: 0xdcc7a4, drapeColor: 0xd9822b, hat: 'none', beard: true } },
+      { ax: -26, az: -52, bx: 28, bz: -52, speed: 1.8, greet: 'Jai Ganga!', style: { tunicColor: 0xc7b18b, drapeColor: 0x2c4b7d, hat: 'turban' } },
+      { ax: -32, az: 4, bx: 32, bz: 4, speed: 2.1, greet: 'Dhamma!', style: { tunicColor: 0xe8d5b3, drapeColor: 0xa83329, hat: 'turban', weapon: 'spear', jewelry: true } },
+      { ax: -4, az: 45, bx: 4, bz: 45, speed: 1.4, greet: 'Gate Secure!', style: { tunicColor: 0xe8d5b3, drapeColor: 0xa83329, hat: 'turban', weapon: 'spear' } },
+      { ax: 15, az: 38, bx: 36, bz: 38, speed: 1.5, greet: 'Saffron & Pepper!', style: { tunicColor: 0xf4e3c8, drapeColor: 0xb8342e, hat: 'braid', gender: 'female', jewelry: true } },
+      { ax: -36, az: -12, bx: -22, bz: -12, speed: 1.3, greet: 'Namo Buddhaya', style: { tunicColor: 0xe07a22, drapeColor: 0xc45d16, hat: 'none' } },
+      { ax: -34, az: 32, bx: -20, bz: 18, speed: 1.6, greet: 'Kushalam?', style: { tunicColor: 0xead6b3, drapeColor: 0x3b6998, hat: 'turban', beard: true } },
+      { ax: 10, az: -48, bx: 34, bz: -48, speed: 1.7, greet: 'Tamralipti Cargo!', style: { skinColor: 0xb17142, tunicColor: 0xc2aa82, drapeColor: 0x7d4c2a, hat: 'turban' } },
+      { ax: -10, az: -15, bx: 10, bz: -15, speed: 1.5, greet: 'Pataligram!', style: { tunicColor: 0xf2d9de, drapeColor: 0x9c2e38, hat: 'braid', gender: 'female', tilak: true } },
+      { ax: 32, az: -8, bx: 32, bz: 16, speed: 1.8, greet: 'Rajadharma!', style: { tunicColor: 0xe8d5b3, drapeColor: 0xd9822b, hat: 'turban', weapon: 'spear' } },
+      { ax: -48, az: 22, bx: -36, bz: 22, speed: 1.4, greet: 'Suprabhatam!', style: { tunicColor: 0xd9c29c, drapeColor: 0x4b7d6e, hat: 'none', beard: true } },
+      { ax: 14, az: 25, bx: 34, bz: 25, speed: 1.6, greet: 'Fresh Mangoes!', style: { tunicColor: 0xf7ecd7, drapeColor: 0xdfb14b, hat: 'turban' } }
     ];
 
     walkers.forEach((w, idx) => {
       const char = createCharacterMesh(w.style);
       char.root.position.set(w.ax, 0, w.az);
       this.mauryanGroup.add(char.root);
+
+      const bubble = createNameplateSprite(w.greet, 'Citizen', '#ffe082');
+      bubble.position.set(0, 2.45, 0);
+      bubble.scale.set(2.1, 0.55, 1);
+      char.root.add(bubble);
+
       this.ambientPeople.push({
         ...w,
-        t: (idx * 0.23) % 1,
+        t: (idx * 0.17) % 1,
         dir: 1,
         walkPhase: idx,
-        char
+        char,
+        bubble
       });
     });
   }
@@ -303,6 +317,9 @@ update(dt, elapsed, questSystem, playerPos = null) {
       w.char.root.rotation.y = Math.atan2(dx, dz);
       w.walkPhase += dt * 8;
       w.char.animateWalk(w.walkPhase, true);
+        if (w.bubble && playerPos) {
+        w.bubble.visible = Math.hypot(nx - playerPos.x, nz - playerPos.z) < 8.5;
+      }
     }
   }
 
