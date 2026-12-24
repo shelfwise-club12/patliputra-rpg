@@ -215,18 +215,37 @@ export function buildPataliputraWorld(scene) {
   let cityGateOpen = false;
   let cityGateAngle = 0;
 
-  function addTree(tx, tz, style = 'banyan') {
+ function addTree(tx, tz, style = 'banyan') {
     addCylinder(0.32, 0.5, 3.4, tx, 1.7, tz, mats.darkTimber, 8, true);
     const leafMat = new THREE.MeshStandardMaterial({ color: style === 'palm' ? 0x4b7d39 : 0x3b6e38, roughness: 0.88 });
+    const canopyGroup = new THREE.Group();
+    canopyGroup.position.set(tx, 3.5, tz);
+    rootGroup.add(canopyGroup);
+
     if (style === 'palm') {
       for (let i = 0; i < 6; i++) {
         const ang = (i * Math.PI) / 3;
         const frond = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.1, 2.4), leafMat);
-        frond.position.set(tx + Math.cos(ang) * 1.1, 3.6, tz + Math.sin(ang) * 1.1);
+        frond.position.set(Math.cos(ang) * 1.1, 0.1, Math.sin(ang) * 1.1);
         frond.rotation.y = -ang;
         frond.rotation.x = 0.28;
-        rootGroup.add(frond);
+        canopyGroup.add(frond);
       }
+    } else {
+      const crown1 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.1, 1), leafMat);
+      crown1.position.set(0, 0.7, 0);
+      crown1.castShadow = true;
+      const crown2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4, 1), leafMat);
+      crown2.position.set(0.9, 0.2, -0.5);
+      canopyGroup.add(crown1, crown2);
+    }
+
+    const phase = tx * 0.4 + tz * 0.25;
+    animatedObjects.push((t) => {
+      canopyGroup.rotation.z = Math.sin(t * 1.6 + phase) * 0.045;
+      canopyGroup.rotation.x = Math.cos(t * 1.3 + phase) * 0.03;
+    });
+  }
     } else {
       const crown1 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.1, 1), leafMat);
       crown1.position.set(tx, 4.2, tz);
@@ -730,6 +749,9 @@ export function buildPataliputraWorld(scene) {
     update(dt, elapsed) {
       mats.waterTex.offset.x = (elapsed * 0.045) % 1;
       mats.waterTex.offset.y = Math.sin(elapsed * 0.5) * 0.03;
+      mats.waterTex.offset.x = (elapsed * 0.045) % 1;
+      mats.waterTex.offset.y = Math.sin(elapsed * 0.5) * 0.03;
+      river.position.y = -0.22 + Math.sin(elapsed * 1.4) * 0.035;
 
       if (cityGateOpen && cityGateAngle < Math.PI * 0.48) {
         cityGateAngle = Math.min(Math.PI * 0.48, cityGateAngle + dt * 1.4);
