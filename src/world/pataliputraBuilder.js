@@ -215,7 +215,7 @@ export function buildPataliputraWorld(scene) {
   let cityGateOpen = false;
   let cityGateAngle = 0;
 
- function addTree(tx, tz, style = 'banyan') {
+   function addTree(tx, tz, style = 'banyan') {
     addCylinder(0.32, 0.5, 3.4, tx, 1.7, tz, mats.darkTimber, 8, true);
     const leafMat = new THREE.MeshStandardMaterial({ color: style === 'palm' ? 0x4b7d39 : 0x3b6e38, roughness: 0.88 });
     const canopyGroup = new THREE.Group();
@@ -246,18 +246,6 @@ export function buildPataliputraWorld(scene) {
       canopyGroup.rotation.x = Math.cos(t * 1.3 + phase) * 0.03;
     });
   }
-    } else {
-      const crown1 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.1, 1), leafMat);
-      crown1.position.set(tx, 4.2, tz);
-      crown1.castShadow = true;
-      const crown2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4, 1), leafMat);
-      crown2.position.set(tx + 0.9, 3.7, tz - 0.5);
-      rootGroup.add(crown1, crown2);
-    }
-  }
-  [[-16, 66, 'banyan'], [16, 70, 'palm'], [-20, 82, 'banyan'], [19, 84, 'banyan'], [-14, 56, 'palm'], [15, 56, 'palm'], [-52, 2, 'banyan'], [48, -35, 'palm'], [-32, -52, 'palm'], [32, -52, 'palm']].forEach(
-    ([x, z, st]) => addTree(x, z, st)
-  );
 
   // 3. Ganga River, Stone Ghats, Walkable Piers & Trade Boats
   addBox(124, 0.55, 3.2, 0, 0.22, -56.0, mats.ghatStone, false);
@@ -747,9 +735,7 @@ export function buildPataliputraWorld(scene) {
       rootGroup.visible = v;
     },
     update(dt, elapsed) {
-      mats.waterTex.offset.x = (elapsed * 0.045) % 1;
-      mats.waterTex.offset.y = Math.sin(elapsed * 0.5) * 0.03;
-      mats.waterTex.offset.x = (elapsed * 0.045) % 1;
+     mats.waterTex.offset.x = (elapsed * 0.045) % 1;
       mats.waterTex.offset.y = Math.sin(elapsed * 0.5) * 0.03;
       river.position.y = -0.22 + Math.sin(elapsed * 1.4) * 0.035;
 
