@@ -532,7 +532,7 @@ if (joyZone && joyKnob) {
     joyTouchId = null;
     joyInput.x = 0;
     joyInput.y = 0;
-    joyKnob.style.transform = 'translate(0px, 0px)';
+joyKnob.style.transform = 'translate(0px, 0px)';
   };
   joyZone.addEventListener('touchend', resetJoy);
   joyZone.addEventListener('touchcancel', resetJoy);
@@ -548,32 +548,37 @@ canvas.addEventListener('touchstart', (e) => {
   lastTouchX = t.clientX;
   lastTouchY = t.clientY;
 }, { passive: true });
-for (const t of e.changedTouches) {
-if (t.identifier === orbitTouchId) {
-camYaw -= (t.clientX - lastTouchX) * 0.0065;
-camPitch = Math.max(0.15, Math.min(1.12, camPitch + (t.clientY - lastTouchY) * 0.005));
-lastTouchX = t.clientX;
-lastTouchY = t.clientY;
-}
-}
+
+canvas.addEventListener('touchmove', (e) => {
+  if (!playerState.started || ui.isAnyModalOpen()) return;
+  for (const t of e.changedTouches) {
+    if (t.identifier === orbitTouchId) {
+      camYaw -= (t.clientX - lastTouchX) * 0.0065;
+      camPitch = Math.max(0.15, Math.min(1.12, camPitch + (t.clientY - lastTouchY) * 0.005));
+      lastTouchX = t.clientX;
+      lastTouchY = t.clientY;
+    }
+  }
 }, { passive: true });
+
 document.getElementById('mob-attack-btn')?.addEventListener('click', () => {
-if (!playerState.started || ui.isAnyModalOpen()) return;
-playSlashSound();
-combatSystem.triggerPlayerAttack(playerState);
+  if (!playerState.started || ui.isAnyModalOpen()) return;
+  playSlashSound();
+  combatSystem.triggerPlayerAttack(playerState);
 });
+
 document.getElementById('mob-interact-btn')?.addEventListener('click', () => {
-if (!playerState.started || ui.isAnyModalOpen()) return;
-handleInteract();
+  if (!playerState.started || ui.isAnyModalOpen()) return;
+  handleInteract();
 });
-window.PATALIPUTRA = {
-playerState,
-questSystem,
-combatSystem,
-npcManager,
-mauryaWorld,
-guptaWorld,
-world,
+
+window.__PATALIPUTRA__ = {
+  playerState,
+  questSystem,
+  combatSystem,
+  npcManager,
+  mauryaWorld,
+  guptaWorld,
 enterGuptaChapter,
 ui
 };
