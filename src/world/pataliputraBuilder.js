@@ -306,8 +306,7 @@ export function buildPataliputraWorld(scene) {
   }
   buildPier(-18);
   buildPier(16);
-
-  function buildTradeBoat(bx, bz, phase, yaw = 0) {
+function buildTradeBoat(bx, bz, phase, yaw = 0) {
     const boat = new THREE.Group();
     boat.position.set(bx, -0.05, bz);
     boat.rotation.y = yaw;
@@ -326,17 +325,6 @@ export function buildPataliputraWorld(scene) {
     cargo2.position.set(1.6, 1.0, -0.5);
     boat.add(cargo1, cargo2);
     for (const ox of [-1.8, 0, 1.8]) {
-      const oar = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.4, 6), mats.timber);
-      oar.rotation.x = 1.05;
-      oar.position.set(ox, 0.1, 1.9);
-      boat.add(oar);
-    }
-    rootGroup.add(boat);
-    animatedObjects.push((t) => {
-      boat.position.y = -0.05 + Math.sin(t * 1.3 + phase) * 0.12;
-      boat.rotation.z = Math.sin(t * 1.05 + phase) * 0.03;
-    });
-  }
       const oar = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.4, 6), mats.timber);
       oar.rotation.x = 1.05;
       oar.position.set(ox, 0.1, 1.9);
