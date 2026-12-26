@@ -205,9 +205,138 @@ export function buildPataliputraWorld(scene) {
   gateRightPivot.position.set(4.4, 0, 50);
   const gateRightLeaf = new THREE.Mesh(new THREE.BoxGeometry(4.3, 5.2, 0.6), mats.darkTimber);
   gateRightLeaf.position.set(-2.15, 2.6, 0);
-  gateRightLeaf.castShadow = true;
+ gateRightLeaf.castShadow = true;
   gateRightPivot.add(gateRightLeaf);
-]) {
+  rootGroup.add(gateRightPivot);
+
+  const cityGateCollider = { minX: -4.5, maxX: 4.5, minZ: 49.2, maxZ: 50.8, active: true, tag: 'city_gate' };
+  colliders.push(cityGateCollider);
+
+  let cityGateOpen = false;
+  let cityGateAngle = 0;
+
+  function addTree(tx, tz, style = 'banyan') {
+    addCylinder(0.32, 0.5, 3.4, tx, 1.7, tz, mats.darkTimber, 8, true);
+    const leafMat = new THREE.MeshStandardMaterial({ color: style === 'palm' ? 0x4b7d39 : 0x3b6e38, roughness: 0.88 });
+    const canopyGroup = new THREE.Group();
+    canopyGroup.position.set(tx, 3.5, tz);
+    rootGroup.add(canopyGroup);
+
+    if (style === 'palm') {
+      for (let i = 0; i < 6; i++) {
+        const ang = (i * Math.PI) / 3;
+        const frond = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.1, 2.4), leafMat);
+        frond.position.set(Math.cos(ang) * 1.1, 0.1, Math.sin(ang) * 1.1);
+        frond.rotation.y = -ang;
+        frond.rotation.x = 0.28;
+        canopyGroup.add(frond);
+      }
+    } else {
+      const crown1 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.1, 1), leafMat);
+      crown1.position.set(0, 0.7, 0);
+      crown1.castShadow = true;
+      const crown2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4, 1), leafMat);
+      crown2.position.set(0.9, 0.2, -0.5);
+      canopyGroup.add(crown1, crown2);
+    }
+
+    const phase = tx * 0.4 + tz * 0.25;
+    animatedObjects.push((t) => {
+      canopyGroup.rotation.z = Math.sin(t * 1.6 + phase) * 0.045;
+      canopyGroup.rotation.x = Math.cos(t * 1.3 + phase) * 0.03;
+    });
+  }
+  [
+    [-16, 66, 'banyan'], [18, 68, 'palm'], [-32, 60, 'palm'], [34, 62, 'banyan'],
+    [-38, 38, 'banyan'], [-14, 34, 'palm'], [12, 36, 'palm'], [48, 32, 'banyan'],
+    [-42, -2, 'palm'], [36, -6, 'banyan'], [-22, -46, 'palm'], [24, -46, 'palm'],
+    [-48, -42, 'banyan'], [46, -42, 'banyan']
+  ].forEach(([tx, tz, style]) => addTree(tx, tz, style));
+
+  // 3. Ganga Riverfront, Stepped Stone Ghats & Wooden Piers
+  addBox(124, 0.5, 3.2, 0, 0.25, -56, mats.carvedSandstone, false);
+  addBox(124, 0.4, 2.8, 0, 0.05, -58.8, mats.carvedSandstone, false);
+  addBox(124, 0.3, 2.4, 0, -0.13, -61.2, mats.carvedSandstone, false);
+  addTorchBrazier(-13.5, 0.5, -55.2, true);
+  addTorchBrazier(11.5, 0.5, -55.2, true);
+  addTorchBrazier(21.5, 0.5, -55.2, false);
+
+  addBox(7.2, 3.2, 0.45, 25, 1.8, -56.2, mats.brickPlaster, true);
+  addBox(0.45, 3.2, 4.6, 21.6, 1.8, -54, mats.brickPlaster, true);
+  addBox(0.45, 3.2, 4.6, 28.4, 1.8, -54, mats.brickPlaster, true);
+  addBox(7.0, 0.35, 5.0, 25, 3.4, -54, mats.terracotta, false);
+  addBox(2.2, 0.85, 1.1, 25, 0.65, -54, mats.timber, true);
+  addCylinder(0.45, 0.45, 1.0, -24, 0.65, -55.5, mats.timber, 10, true);
+  addCylinder(0.45, 0.45, 1.0, -25.1, 0.65, -55.8, mats.timber, 10, true);
+  addBox(1.1, 0.6, 0.8, 21, 0.45, -56.5, mats.saffronCloth, true);
+
+  const river = new THREE.Mesh(new THREE.PlaneGeometry(180, 52), mats.water);
+  river.rotation.x = -Math.PI / 2;
+  river.position.set(0, -0.22, -88);
+  river.receiveShadow = true;
+  rootGroup.add(river);
+
+  for (let i = 0; i < 10; i++) {
+    const fx = -40 + i * 9;
+    const fz = -64 - (i % 3) * 3.2;
+    const diya = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), mats.flame);
+    diya.position.set(fx, -0.1, fz);
+    rootGroup.add(diya);
+    animatedObjects.push((t) => {
+      diya.position.x = fx + Math.sin(t * 0.4 + i) * 1.4;
+      diya.position.y = -0.12 + Math.sin(t * 2.2 + i) * 0.04;
+    });
+  }
+
+  colliders.push({ minX: -65, maxX: -20.9, minZ: -66, maxZ: -61.8, active: true });
+  colliders.push({ minX: -15.1, maxX: 13.1, minZ: -66, maxZ: -61.8, active: true });
+  colliders.push({ minX: 18.9, maxX: 65, minZ: -66, maxZ: -61.8, active: true });
+
+  function buildPier(px) {
+    addBox(5.4, 0.35, 11.6, px, 0.38, -64.4, mats.timber, false);
+    for (let z = -60; z >= -70; z -= 3.2) {
+      addCylinder(0.22, 0.22, 1.9, px - 2.3, -0.05, z, mats.darkTimber, 8);
+      addCylinder(0.22, 0.22, 1.9, px + 2.3, -0.05, z, mats.darkTimber, 8);
+      addCylinder(0.18, 0.2, 0.7, px - 2.3, 0.85, z, mats.darkTimber, 8);
+      addCylinder(0.18, 0.2, 0.7, px + 2.3, 0.85, z, mats.darkTimber, 8);
+    }
+    colliders.push({ minX: px - 3.1, maxX: px - 2.65, minZ: -70.5, maxZ: -61.8, active: true });
+    colliders.push({ minX: px + 2.65, maxX: px + 3.1, minZ: -70.5, maxZ: -61.8, active: true });
+    colliders.push({ minX: px - 3.1, maxX: px + 3.1, minZ: -71.2, maxZ: -70.1, active: true });
+  }
+  buildPier(-18);
+  buildPier(16);
+
+  function buildTradeBoat(bx, bz, phase, yaw = 0) {
+    const boat = new THREE.Group();
+    boat.position.set(bx, -0.05, bz);
+    boat.rotation.y = yaw;
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(7.4, 1.0, 2.9), mats.darkTimber);
+    hull.castShadow = true;
+    boat.add(hull);
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.2, 2.4), mats.timber);
+    deck.position.y = 0.52;
+    boat.add(deck);
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.2, 1.8), mats.saffronCloth);
+    cabin.position.set(-0.6, 1.15, 0);
+    boat.add(cabin);
+    const cargo1 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 1.1), mats.terracotta);
+    cargo1.position.set(1.5, 0.95, 0.3);
+    const cargo2 = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.0, 8), mats.gold);
+    cargo2.position.set(1.6, 1.0, -0.5);
+    boat.add(cargo1, cargo2);
+    for (const ox of [-1.8, 0, 1.8]) {
+      const oar = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.4, 6), mats.timber);
+      oar.rotation.x = 1.05;
+      oar.position.set(ox, 0.1, 1.9);
+      boat.add(oar);
+    }
+    rootGroup.add(boat);
+    animatedObjects.push((t) => {
+      boat.position.y = -0.05 + Math.sin(t * 1.3 + phase) * 0.12;
+      boat.rotation.z = Math.sin(t * 1.05 + phase) * 0.03;
+    });
+  }
       const oar = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.4, 6), mats.timber);
       oar.rotation.x = 1.05;
       oar.position.set(ox, 0.1, 1.9);
